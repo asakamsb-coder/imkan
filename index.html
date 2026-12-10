@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#0d7480" />
+  <meta name="description" content="Imkon — социальная платформа Каракалпакстана: новости, обучение, здоровье и льготы, кредиты, отдых и полезная информация." />
+  <title>Imkon — полезная платформа Каракалпакстана</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="icon" href="assets/logo.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="assets/icon-192.png" />
+  <link rel="manifest" href="manifest.webmanifest" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-in">
+      <a class="brand" href="#home" aria-label="Imkon — на главную">
+        <img src="assets/logo.svg" alt="" width="40" height="40" />
+        <span>Imkon<small>Каракалпакстан</small></span>
+      </a>
+      <nav class="topnav" aria-label="Главное меню">
+        <a href="#home" data-route="home">Главная</a>
+        <a href="#news" data-route="news">Новости</a>
+        <a href="#health" data-route="health">Здоровье</a>
+        <a href="#learn" data-route="learn">Обучение</a>
+        <a href="#credits" data-route="credits">Кредиты</a>
+        <a href="#leisure" data-route="leisure">Отдых</a>
+        <a href="#info" data-route="info">Полезное</a>
+      </nav>
+      <a class="btn btn-primary topbar-cta" href="#apply">Консультация</a>
+    </div>
+  </header>
+
+  <main id="app" tabindex="-1">
+    <div class="loader" aria-live="polite">Загрузка…</div>
+  </main>
+
+  <footer class="footer">
+    <p><strong>Imkon</strong> — некоммерческая информационная платформа для жителей Республики Каракалпакстан.</p>
+    <p class="muted small">Сведения о банковских продуктах справочные и не являются финансовой рекомендацией. Медицинская информация не заменяет консультацию врача. Точные условия уточняйте в организациях.</p>
+  </footer>
+
+  <nav class="tabbar" aria-label="Меню">
+    <a href="#home" data-route="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span>Главная</span></a>
+    <a href="#health" data-route="health"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.6-7 10-7 10z"/></svg><span>Здоровье</span></a>
+    <a href="#learn" data-route="learn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9l10-5 10 5-10 5zM6 11v5c3 2 9 2 12 0v-5"/></svg><span>Обучение</span></a>
+    <a href="#credits" data-route="credits"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18v12H3zM3 10h18M7 15h4"/></svg><span>Кредиты</span></a>
+    <a href="#info" data-route="info"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg><span>Полезное</span></a>
+  </nav>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
