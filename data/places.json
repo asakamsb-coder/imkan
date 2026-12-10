@@ -1,0 +1,8 @@
+[
+  {"id":"p0","category":"culture","featured":true,"name":"Музей искусств им. И. В. Савицкого","kind":"Музей","address":"г. Нукус — уточните адрес","hours":"[Часы работы]","price":"[Цена билета]","tags":"","phone":"","map":"","photo":""},
+  {"id":"p1","category":"food","name":"[Пример] Ресторан национальной кухни","kind":"Национальная кухня","address":"[Адрес]","hours":"до [22:00]","price":"[средний чек]","tags":"Доставка","phone":"","map":"","photo":""},
+  {"id":"p2","category":"food","name":"[Пример] Кафе","kind":"Кафе","address":"[Адрес]","hours":"до [23:00]","price":"[средний чек]","tags":"","phone":"","map":"","photo":""},
+  {"id":"p3","category":"shop","name":"[Пример] Центральный базар","kind":"Базар","address":"[Адрес]","hours":"[часы]","price":"","tags":"","phone":"","map":"","photo":""},
+  {"id":"p4","category":"shop","name":"[Пример] Торговый центр","kind":"Торговый центр","address":"[Адрес]","hours":"[часы]","price":"","tags":"","phone":"","map":"","photo":""},
+  {"id":"p5","category":"park","name":"[Пример] Городской парк","kind":"Парк","address":"[Адрес]","hours":"","price":"Вход свободный","tags":"Для детей","phone":"","map":"","photo":""}
+]
