@@ -24,6 +24,10 @@
     u = String(u || "").trim();
     return /^(https?:|tel:|#)/i.test(u) ? u : "";
   }
+  function imgUrl(u) {
+    u = String(u || "").trim();
+    return /^(https?:\/\/|assets\/|\/)/i.test(u) && !/^\/\//.test(u) ? u : "";
+  }
   function tel(num) { return "tel:" + String(num).replace(/[^\d+]/g, ""); }
   function toast(msg) {
     var t = document.getElementById("toast");
@@ -74,7 +78,7 @@
   }
 
   /* ---------- Данные: Google Таблица через Apps Script или файлы /data ---------- */
-  var SHEETS = { news: 1, offers: 1, questions: 1, clinics: 1, places: 1, events: 1 };
+  var SHEETS = { news: 1, offers: 1, questions: 1, clinics: 1, places: 1, events: 1, slides: 1 };
   function load(name) {
     if (cache[name]) return Promise.resolve(cache[name]);
     var fromFile = function () {
@@ -105,9 +109,10 @@
 
   /* ---------- Главная ---------- */
   function viewHome() {
-    return Promise.all([load("news"), load("questions")]).then(function (r) {
+    return Promise.all([load("news"), load("questions"), load("slides").catch(function () { return []; })]).then(function (r) {
       var news = r[0].slice().sort(function (a, b) { return String(b.date).localeCompare(String(a.date)); }).slice(0, 3);
       var q = r[1][0];
+      var slides = r[2].slice().sort(function (a, b) { return (Number(a.order) || 99) - (Number(b.order) || 99); }).slice(0, 5);
       var tiles = [
         ["#news", "news", "primary", "Новости"], ["#health", "healthPlus", "red", "Здоровье"],
         ["#health/benefits", "ben", "ochre", "Льготы"], ["#learn", "learn", "terra", "Обучение"],
@@ -116,21 +121,15 @@
       ];
       return (
         '<div class="hero-wrap">' +
-          '<section class="hero">' +
-            '<div class="ornament" aria-hidden="true"></div>' +
-            '<span class="pill">Социальная платформа Каракалпакстана</span>' +
-            "<h1>Знания, новости и честные финансы — в одном месте</h1>" +
-            "<p>Бесплатные курсы, здоровье и льготы, сравнение кредитов, отдых и ответы на вопросы жителей Нукуса и районов республики.</p>" +
-            '<form class="search" role="search" data-search>' + svg("search") +
-              '<label class="sr-only" for="q">Поиск по сайту</label><input id="q" name="q" placeholder="Поиск: кредит, поликлиника, курс…" autocomplete="off" /></form>' +
-          "</section>" +
-          '<section class="card stack" style="justify-content:center">' +
-            ico("learn", "terra") +
-            "<h2 style='margin:0'>Бесплатный курс «Деньги под контролем»</h2>" +
-            '<p class="muted" style="margin:0">Бюджет, кредиты и защита от мошенников. 5 уроков по 5 минут.</p>' +
-            '<a class="btn btn-primary" href="#learn/money">Начать обучение</a>' +
-          "</section>" +
+          sliderHtml(slides) +
+          '<aside class="side-widgets">' +
+            '<section class="widget weather" id="wWeather" aria-live="polite"><div class="w-head"><b>Погода в Нукусе</b><span>сегодня</span></div><div class="w-body muted small">Загрузка…</div></section>' +
+            '<section class="widget rates" id="wRates" aria-live="polite"><div class="w-head"><b>Курс валют ЦБ</b><span>сум</span></div><div class="w-body muted small">Загрузка…</div>' +
+              '<a class="small" href="#credits" style="font-weight:700;margin-top:auto">Кредитный калькулятор →</a></section>' +
+          "</aside>" +
         "</div>" +
+        '<form class="search search-bar" role="search" data-search>' + svg("search") +
+          '<label class="sr-only" for="q">Поиск по сайту</label><input id="q" name="q" placeholder="Поиск: кредит, поликлиника, курс, новости…" autocomplete="off" /></form>' +
         '<div id="searchResults" class="search-results"></div>' +
         '<section class="section"><div class="section-head"><h2>Быстрый доступ</h2></div><div class="tiles">' +
           tiles.map(function (t) { return '<a class="tile" href="' + t[0] + '">' + ico(t[1], t[2]) + "<b>" + t[3] + "</b></a>"; }).join("") +
@@ -173,6 +172,116 @@
   }
   function sortNews(list) { return list.slice().sort(function (a, b) { return String(b.date).localeCompare(String(a.date)); }); }
   function tagHtml(cat) { return '<span class="tag ' + (catInfo(cat)[0] === "primary" ? "" : catInfo(cat)[0]) + '">' + esc(cat) + "</span>"; }
+
+  /* ---------- Слайдер на главной ---------- */
+  var SLIDE_FALLBACK = { "Здоровье": "health", "Льготы": "benefits", "Экономика": "economy", "Важно": "safety", "Безопасность": "safety", "Обучение": "learn" };
+  function sliderHtml(slides) {
+    if (!slides.length) {
+      return '<section class="hero"><div class="ornament" aria-hidden="true"></div><span class="pill">Социальная платформа Каракалпакстана</span>' +
+        "<h1>Знания, новости и честные финансы — в одном месте</h1></section>";
+    }
+    return '<section class="slider" id="slider" aria-roledescription="карусель" aria-label="Главные темы">' +
+      '<div class="slides">' + slides.map(function (s, i) {
+        var link = safeUrl(s.link) || "#news";
+        var ext = /^https?:/i.test(link);
+        var img = imgUrl(s.image) || "assets/slides/" + (SLIDE_FALLBACK[s.tag] || "region") + ".svg";
+        return '<a class="slide" href="' + esc(link) + '"' + (ext ? ' target="_blank" rel="noopener"' : "") +
+          ' role="group" aria-roledescription="слайд" aria-label="' + (i + 1) + " из " + slides.length + '"' + (i ? ' tabindex="-1" aria-hidden="true"' : "") + ">" +
+          "<picture>" + (imgUrl(s.image_mobile) ? '<source media="(max-width: 700px)" srcset="' + esc(imgUrl(s.image_mobile)) + '" />' : "") +
+          '<img src="' + esc(img) + '" alt="" ' + (i ? 'loading="lazy"' : 'fetchpriority="high"') + " /></picture>" +
+          '<span class="slide-txt"><span class="pill">' + esc(s.tag || "Imkon") + "</span>" +
+          '<span class="slide-title">' + esc(s.title) + "</span>" +
+          (s.text ? '<span class="slide-text">' + esc(s.text) + "</span>" : "") +
+          '<span class="btn btn-sand slide-btn">' + esc(s.button || "Подробнее") + " →</span></span></a>";
+      }).join("") + "</div>" +
+      (slides.length > 1 ?
+        '<button class="slider-arrow prev" data-slide="-1" aria-label="Предыдущий слайд"><svg viewBox="0 0 24 24" aria-hidden="true">' + I.back + "</svg></button>" +
+        '<button class="slider-arrow next" data-slide="1" aria-label="Следующий слайд"><svg viewBox="0 0 24 24" aria-hidden="true">' + I.chev + "</svg></button>" +
+        '<div class="dots">' + slides.map(function (s, i) {
+          return '<button class="dot' + (i ? "" : " active") + '" data-dot="' + i + '" aria-label="Слайд ' + (i + 1) + '"></button>';
+        }).join("") + "</div>" : "") +
+    "</section>";
+  }
+  var slider = { i: 0, n: 0, timer: null };
+  function goSlide(i) {
+    var el = document.getElementById("slider");
+    if (!el) return;
+    var items = el.querySelectorAll(".slide");
+    slider.n = items.length;
+    slider.i = (i + slider.n) % slider.n;
+    el.querySelector(".slides").style.transform = "translateX(" + (-100 * slider.i) + "%)";
+    items.forEach(function (s, k) {
+      var on = k === slider.i;
+      s.setAttribute("aria-hidden", on ? "false" : "true");
+      s.tabIndex = on ? 0 : -1;
+    });
+    el.querySelectorAll(".dot").forEach(function (d, k) { d.classList.toggle("active", k === slider.i); });
+  }
+  function startSlider() {
+    clearInterval(slider.timer);
+    var el = document.getElementById("slider");
+    if (!el || el.querySelectorAll(".slide").length < 2) return;
+    slider.i = 0;
+    var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    var tick = function () { slider.timer = reduce ? null : setInterval(function () { goSlide(slider.i + 1); }, 6000); };
+    tick();
+    el.addEventListener("mouseenter", function () { clearInterval(slider.timer); });
+    el.addEventListener("mouseleave", function () { clearInterval(slider.timer); tick(); });
+    el.addEventListener("focusin", function () { clearInterval(slider.timer); });
+    var x0 = null, moved = false;
+    el.addEventListener("touchstart", function (e) { x0 = e.touches[0].clientX; moved = false; clearInterval(slider.timer); }, { passive: true });
+    el.addEventListener("touchmove", function (e) { if (x0 !== null && Math.abs(e.touches[0].clientX - x0) > 10) moved = true; }, { passive: true });
+    el.addEventListener("touchend", function (e) {
+      if (x0 === null) return;
+      var dx = e.changedTouches[0].clientX - x0; x0 = null;
+      if (Math.abs(dx) > 40) goSlide(slider.i + (dx < 0 ? 1 : -1));
+      tick();
+    });
+    el.addEventListener("click", function (e) { if (moved) { e.preventDefault(); moved = false; } }, true);
+  }
+
+  /* ---------- Погода (Open-Meteo) и курсы ЦБ ---------- */
+  var WMO = { 0: "Ясно", 1: "Малооблачно", 2: "Переменная облачность", 3: "Пасмурно", 45: "Туман", 48: "Туман с изморозью",
+    51: "Морось", 53: "Морось", 55: "Сильная морось", 56: "Ледяная морось", 57: "Ледяная морось", 61: "Небольшой дождь", 63: "Дождь", 65: "Сильный дождь",
+    66: "Ледяной дождь", 67: "Ледяной дождь", 71: "Небольшой снег", 73: "Снег", 75: "Сильный снег", 77: "Снежная крупа",
+    80: "Ливень", 81: "Ливень", 82: "Сильный ливень", 85: "Снегопад", 86: "Сильный снегопад", 95: "Гроза", 96: "Гроза с градом", 99: "Гроза с градом" };
+  function deg(t) { t = Math.round(t); return (t > 0 ? "+" : t < 0 ? "−" : "") + Math.abs(t) + "°"; }
+  function loadWidgets() {
+    var w = document.getElementById("wWeather");
+    if (w) {
+      var url = "https://api.open-meteo.com/v1/forecast?latitude=42.46&longitude=59.61&current=temperature_2m,weather_code" +
+        "&daily=weather_code,temperature_2m_max,temperature_2m_min&timezone=Asia%2FTashkent&forecast_days=4";
+      fetch(url).then(function (r) { return r.json(); }).then(function (d) {
+        var c = d.current, dl = d.daily;
+        var days = dl.time.slice(1, 4).map(function (t, k) {
+          var wd = new Date(t + "T12:00:00").toLocaleDateString("ru-RU", { weekday: "short" });
+          return '<span class="w-day"><span>' + esc(wd) + "</span><b>" + deg(dl.temperature_2m_max[k + 1]) + "/" + deg(dl.temperature_2m_min[k + 1]) + "</b></span>";
+        }).join("");
+        w.querySelector(".w-body").outerHTML =
+          '<div class="w-now"><b>' + deg(c.temperature_2m) + '</b><span><span class="small">' + esc(WMO[c.weather_code] || "") + "</span>" +
+          '<span class="small muted">днём ' + deg(dl.temperature_2m_max[0]) + ", ночью " + deg(dl.temperature_2m_min[0]) + "</span></span></div>" +
+          '<div class="w-days">' + days + "</div>";
+      }).catch(function () { w.hidden = true; });
+    }
+    var rt = document.getElementById("wRates");
+    if (rt) {
+      var src = CFG.API_URL ? CFG.API_URL + "?sheet=rates" : "https://cbu.uz/ru/arkhiv-kursov-valyut/json/";
+      var names = { USD: "Доллар", EUR: "Евро", RUB: "Рубль", CNY: "Юань", KZT: "Тенге" };
+      fetch(src).then(function (r) { return r.json(); }).then(function (list) {
+        if (!Array.isArray(list) || !list.length) throw new Error("no rates");
+        var rows = ["USD", "EUR", "RUB", "CNY"].map(function (code) {
+          var x = list.find(function (v) { return v.Ccy === code; });
+          if (!x) return "";
+          var diff = Number(x.Diff) || 0;
+          return '<div class="rate"><b class="rc">' + code + '</b><span class="rn">' + names[code] + '</span><b class="rv">' +
+            Number(x.Rate).toLocaleString("ru-RU", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + "</b>" +
+            '<span class="rd ' + (diff >= 0 ? "up" : "down") + '">' + (diff >= 0 ? "▲" : "▼") + " " + Math.abs(diff).toLocaleString("ru-RU", { maximumFractionDigits: 2 }) + "</span></div>";
+        }).join("");
+        rt.querySelector(".w-head span").textContent = "на " + esc(list[0].Date || "") + ", сум";
+        rt.querySelector(".w-body").outerHTML = '<div class="rates-list">' + rows + "</div>";
+      }).catch(function () { rt.querySelector(".w-body").textContent = "Курсы временно недоступны. Смотрите на cbu.uz"; });
+    }
+  }
 
   function newsCard(n) {
     var ci = catInfo(n.category);
@@ -645,7 +754,10 @@
     Promise.resolve(fn(arg, r.sub)).then(function (out) {
       var html = typeof out === "string" ? out : out.html;
       var anchor = typeof out === "string" ? null : out.anchor;
+      clearInterval(slider.timer);
       app.innerHTML = html;
+      startSlider();
+      loadWidgets();
       var el = anchor && document.getElementById(anchor);
       if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
       else window.scrollTo(0, 0);
@@ -659,7 +771,9 @@
   document.addEventListener("click", function (e) {
     var t = e.target.closest("button, a");
     if (!t) return;
-    if (t.dataset.newscat) { viewNews.cat = t.dataset.newscat; render(); }
+    if (t.dataset.slide) { e.preventDefault(); clearInterval(slider.timer); goSlide(slider.i + Number(t.dataset.slide)); }
+    else if (t.dataset.dot !== undefined) { e.preventDefault(); clearInterval(slider.timer); goSlide(Number(t.dataset.dot)); }
+    else if (t.dataset.newscat) { viewNews.cat = t.dataset.newscat; render(); }
     else if (t.dataset.ctype) { viewCredits.type = t.dataset.ctype; render(); }
     else if (t.dataset.pcat) { viewLeisure.cat = t.dataset.pcat; render(); }
     else if (t.dataset.kind) {

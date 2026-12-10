@@ -16,7 +16,9 @@ var PUBLIC_SHEETS = {
   questions: ['id', 'date', 'author', 'topic', 'question', 'answer', 'answered_by', 'published'],
   clinics:   ['id', 'district', 'type', 'name', 'address', 'phone', 'hours', 'map', 'published'],
   places:    ['id', 'category', 'featured', 'name', 'kind', 'address', 'hours', 'price', 'tags', 'phone', 'map', 'photo', 'published'],
-  events:    ['id', 'date', 'title', 'place', 'time', 'price', 'published']
+  events:    ['id', 'date', 'title', 'place', 'time', 'price', 'published'],
+  // Слайдер на главной: 5 главных тем. image — ссылка на фото 1920×1080, image_mobile — 1080×1350 (необязательно)
+  slides:    ['order', 'tag', 'title', 'text', 'image', 'image_mobile', 'link', 'button', 'published']
 };
 
 // Листы для входящих данных с сайта (их сайт НЕ читает).
@@ -28,6 +30,7 @@ var INBOX = {
 
 function doGet(e) {
   var name = (e && e.parameter && e.parameter.sheet) || '';
+  if (name === 'rates') return json_(rates_());
   if (!PUBLIC_SHEETS[name]) return json_({ error: 'unknown sheet' });
 
   var cache = CacheService.getScriptCache();
@@ -85,27 +88,30 @@ function doPost(e) {
   }
 }
 
-/** Выполните один раз: создаёт все листы с заголовками и примерами. */
+/** Создаёт недостающие листы с заголовками. Можно запускать повторно — существующие данные не трогает. */
 function setup() {
   Object.keys(PUBLIC_SHEETS).forEach(function (name) { sheet_(name, PUBLIC_SHEETS[name]); });
   Object.keys(INBOX).forEach(function (k) { sheet_(INBOX[k].sheet, INBOX[k].cols); });
+  var sl = SpreadsheetApp.getActive().getSheetByName('slides');
+  if (sl && sl.getLastRow() === 1) {
+    [[1, 'Льготы', 'Пенсии и пособия в 2027 году повысят не ниже инфляции', 'Что известно о повышении выплат.', '', '', '#news/n20261210-pens', 'Читать', 'да'],
+     [2, 'Здоровье', 'Медикам — помощь с ипотекой, сельским врачам — 50 млн сумов', 'Меры поддержки медиков с 2027 года.', '', '', '#news/n20261209-med', 'Читать', 'да'],
+     [3, 'Важно', 'В Нукусе снег и мороз до −11°', 'Утеплите трубы, будьте осторожны на дорогах.', '', '', '#news/n20261210-snow', 'Подробнее', 'да'],
+     [4, 'Экономика', 'Малый бизнес на три года освободят от проверок', 'Мораторий с 1 января 2027 года.', '', '', '#news/n20261209-check', 'Читать', 'да'],
+     [5, 'Каракалпакстан', 'Под Нукусом создадут дата-парк на 600 гектаров', 'Проекты на $3 млрд и новые рабочие места.', '', '', '#news/n20261203-data', 'Читать', 'да']
+    ].forEach(function (r) { sl.appendRow(r); });
+  }
   var src = sheet_('sources', SOURCE_COLS);
   if (src.getLastRow() === 1) {
     // Сначала — новости о Каракалпакстане (фильтр по словам), затем полезные общие новости Узбекистана.
     STARTER_SOURCES.forEach(function (r) { src.appendRow(r); });
   }
 
-  var news = SpreadsheetApp.getActive().getSheetByName('news');
-  if (news.getLastRow() === 1) {
-    news.appendRow(['n1', new Date(), 'Платформа', 'Весь регион', 'Запуск платформы Imkon',
-      'Новости, обучение, здоровье, кредиты и отдых — в одном месте.',
-      'Это пример новости. Замените её своей.', 'Imkon', '', '', '', '', 'да']);
-  }
 }
 
 /** Сбросить кэш вручную (если правки в таблице не появились на сайте). */
 function clearCache() {
-  CacheService.getScriptCache().removeAll(Object.keys(PUBLIC_SHEETS).map(function (n) { return 'sheet:' + n; }));
+  CacheService.getScriptCache().removeAll(Object.keys(PUBLIC_SHEETS).map(function (n) { return 'sheet:' + n; }).concat(['rates']));
 }
 
 /** Сбрасывать кэш при каждой правке таблицы — установите триггер «При изменении» на эту функцию. */
@@ -175,6 +181,15 @@ var CATEGORY_WORDS = {
 /** Собрать новости за последние 8 дней со всех активных источников в черновики. */
 function collectNews() {
   var ss = SpreadsheetApp.getActive();
+  var sl = SpreadsheetApp.getActive().getSheetByName('slides');
+  if (sl && sl.getLastRow() === 1) {
+    [[1, 'Льготы', 'Пенсии и пособия в 2027 году повысят не ниже инфляции', 'Что известно о повышении выплат.', '', '', '#news/n20261210-pens', 'Читать', 'да'],
+     [2, 'Здоровье', 'Медикам — помощь с ипотекой, сельским врачам — 50 млн сумов', 'Меры поддержки медиков с 2027 года.', '', '', '#news/n20261209-med', 'Читать', 'да'],
+     [3, 'Важно', 'В Нукусе снег и мороз до −11°', 'Утеплите трубы, будьте осторожны на дорогах.', '', '', '#news/n20261210-snow', 'Подробнее', 'да'],
+     [4, 'Экономика', 'Малый бизнес на три года освободят от проверок', 'Мораторий с 1 января 2027 года.', '', '', '#news/n20261209-check', 'Читать', 'да'],
+     [5, 'Каракалпакстан', 'Под Нукусом создадут дата-парк на 600 гектаров', 'Проекты на $3 млрд и новые рабочие места.', '', '', '#news/n20261203-data', 'Читать', 'да']
+    ].forEach(function (r) { sl.appendRow(r); });
+  }
   var src = sheet_('sources', SOURCE_COLS);
   var news = sheet_('news', PUBLIC_SHEETS.news);
   var head = news.getRange(1, 1, 1, news.getLastColumn()).getValues()[0].map(String);
@@ -307,4 +322,22 @@ function readFeed_(url) {
     });
   }
   return out;
+}
+
+
+/* Курсы валют Центрального банка (cbu.uz), кэш на 1 час. */
+function rates_() {
+  var cache = CacheService.getScriptCache();
+  var hit = cache.get('rates');
+  if (hit) return JSON.parse(hit);
+  try {
+    var all = JSON.parse(UrlFetchApp.fetch('https://cbu.uz/ru/arkhiv-kursov-valyut/json/').getContentText());
+    var want = { USD: 1, EUR: 1, RUB: 1, CNY: 1, KZT: 1 };
+    var out = all.filter(function (x) { return want[x.Ccy]; })
+      .map(function (x) { return { Ccy: x.Ccy, Rate: x.Rate, Diff: x.Diff, Date: x.Date }; });
+    cache.put('rates', JSON.stringify(out), 3600);
+    return out;
+  } catch (err) {
+    return [];
+  }
 }
