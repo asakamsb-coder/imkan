@@ -91,7 +91,8 @@ function setup() {
   Object.keys(INBOX).forEach(function (k) { sheet_(INBOX[k].sheet, INBOX[k].cols); });
   var src = sheet_('sources', SOURCE_COLS);
   if (src.getLastRow() === 1) {
-    src.appendRow(['Пример: название сайта', 'https://example.uz/rss', 'авто', 'Весь регион', 'Каракалпак, Нукус, Qoraqalpog', 'нет']);
+    // Сначала — новости о Каракалпакстане (фильтр по словам), затем полезные общие новости Узбекистана.
+    STARTER_SOURCES.forEach(function (r) { src.appendRow(r); });
   }
 
   var news = SpreadsheetApp.getActive().getSheetByName('news');
@@ -141,17 +142,34 @@ function json_(obj) {
 
 var SOURCE_COLS = ['name', 'url', 'category', 'district', 'keywords', 'active'];
 
+// Адрес сайта — нужен, чтобы загрузить стартовые новости (importStarterNews).
+var SITE_URL = 'https://imkan-six.vercel.app';
+
+var KK_WORDS = 'Каракалпак, Нукус, Qoraqalpog, Nukus, Қорақалпоғ, Нукус, Мойнак, Муйнак, Кунград, Чимбай, Беруни, Турткуль, Ходжейли, Тахиаташ, Элликкала';
+var STARTER_SOURCES = [
+  // name, url, category, district, keywords, active
+  ['Kun.uz',    'https://kun.uz/news/rss',         'авто', 'Каракалпакстан',   KK_WORDS,    'да'],
+  ['Газета.uz', 'https://www.gazeta.uz/ru/rss/',   'авто', 'Каракалпакстан',   KK_WORDS,    'да'],
+  ['Upl.uz',    'https://upl.uz/rss.xml',          'авто', 'Каракалпакстан',   KK_WORDS,    'да'],
+  ['Газета.uz', 'https://www.gazeta.uz/ru/rss/',   'авто', 'Весь Узбекистан',  'полезное',  'да'],
+  ['Kun.uz',    'https://kun.uz/news/rss',         'авто', 'Весь Узбекистан',  'полезное',  'да'],
+  ['Upl.uz',    'https://upl.uz/rss.xml',          'авто', 'Весь Узбекистан',  'полезное',  'да'],
+  ['UzA',       'https://uza.uz/uz/rss',           'авто', 'Весь Узбекистан',  'полезное',  'да'],
+  ['Nuz.uz',    'https://nuz.uz/feed',             'авто', 'Весь Узбекистан',  'полезное',  'да']
+];
+
 // Слова для автоопределения рубрики (рус., узб., каракалп.).
 var CATEGORY_WORDS = {
-  'Здоровье':     ['здрав', 'больниц', 'поликлиник', 'врач', 'медицин', 'вакцин', 'прививк', 'sog\'liq', 'shifokor', 'kasalxona', 'densawl'],
-  'Льготы':       ['пособи', 'льгот', 'пенси', 'выплат', 'малообеспеч', 'инвалид', 'nafaqa', 'pensiya', 'imtiyoz'],
-  'Махалля':      ['махалл', 'mahalla', 'хоким', 'hokim', 'сход граждан'],
-  'Экономика':    ['эконом', 'кредит', 'бизнес', 'предприним', 'инвест', 'налог', 'iqtisod', 'tadbirkor', 'soliq'],
-  'Обучение':     ['школ', 'обучени', 'образован', 'курс', 'студент', 'университет', 'ta\'lim', 'maktab', 'talaba'],
-  'Работа':       ['ваканс', 'работ', 'занятост', 'трудоустр', 'ish o\'rni', 'bandlik'],
-  'Коммунальные': ['газ', 'электр', 'вод', 'отоплен', 'коммунал', 'svet', 'elektr', 'suv'],
-  'Безопасность': ['мошенни', 'безопас', 'полици', 'пожар', 'firibgar', 'xavfsiz'],
-  'Транспорт':    ['дорог', 'транспорт', 'автобус', 'поезд', 'авиа', 'yo\'l', 'avtobus', 'poyezd']
+  'Здоровье':     ['здравоохран', 'больниц', 'поликлиник', 'врач', 'медик', 'медицин', 'вакцин', 'прививк', 'минздрав', 'лекарств', 'sog\'liq', 'shifokor', 'kasalxona', 'densawl'],
+  'Льготы':       ['пособи', 'льгот', 'пенси', 'социальн выплат', 'малообеспеч', 'инвалидност', 'социальный реестр', 'материальн помощ', 'nafaqa', 'pensiya', 'imtiyoz'],
+  'Махалля':      ['махалл', 'mahalla', 'хокимият', 'hokimlik', 'сход граждан'],
+  'Экономика':    ['кредит', 'налог', 'предприним', 'малый бизнес', 'инвестиц', 'зарплат', 'ипотек', 'tadbirkor', 'soliq', 'kredit'],
+  'Обучение':     ['школ', 'школьник', 'обучени', 'образовани', 'студент', 'абитуриент', 'университет', 'вуз', 'каникул', 'ta\'lim', 'maktab', 'talaba'],
+  'Работа':       ['ваканс', 'трудоустр', 'занятост', 'безработ', 'рабочих мест', 'ярмарк вакан', 'bandlik', 'ish o\'rni'],
+  'Коммунальные': ['газоснаб', 'подач газа', 'электроснаб', 'электроэнерги', 'водоснаб', 'питьев вод', 'отоплени', 'коммунальн', 'тариф', 'elektr', 'gaz ta\'minot'],
+  'Безопасность': ['мошенни', 'киберпреступ', 'безопасност', 'пожар', 'гололед', 'угарн газ', 'firibgar', 'xavfsizlik'],
+  'Транспорт':    ['автодорог', 'дорожн', 'транспорт', 'автобус', 'поезд', 'железн дорог', 'авиарейс', 'аэропорт', 'avtobus', 'poyezd'],
+  'Культура':     ['музей', 'театр', 'фестивал', 'концерт', 'выставк', 'muzey', 'teatr', 'festival']
 };
 
 /** Собрать новости за последние 8 дней со всех активных источников в черновики. */
@@ -176,7 +194,10 @@ function collectNews() {
       readFeed_(String(s.url)).forEach(function (it) {
         if (!it.link || known[it.link] || (it.date && it.date < since)) return;
         var text = (it.title + ' ' + it.summary).toLowerCase();
-        if (words.length && !words.some(function (w) { return text.indexOf(w) >= 0; })) return;
+        var useful = words.length === 1 && words[0] === 'полезное';
+        // «полезное» — берём только новости, которые относятся к одной из рубрик (здоровье, льготы, налоги…)
+        if (useful && !scoreCategory_(text).score) return;
+        if (!useful && words.length && !words.some(function (w) { return text.indexOf(w) >= 0; })) return;
         var cat = (!s.category || String(s.category).toLowerCase() === 'авто') ? guessCategory_(text) : String(s.category);
         var rec = {
           id: 'a' + Utilities.getUuid().slice(0, 8), date: it.date || new Date(), category: cat,
@@ -222,6 +243,7 @@ function setupWeeklyTrigger() {
 function onOpen() {
   SpreadsheetApp.getUi().createMenu('Imkon')
     .addItem('Собрать новости сейчас', 'collectNewsMenu_')
+    .addItem('Загрузить стартовые новости с сайта', 'importStarterNews')
     .addItem('Обновить сайт (сбросить кэш)', 'clearCache')
     .addToUi();
 }
@@ -230,13 +252,37 @@ function collectNewsMenu_() {
   SpreadsheetApp.getUi().alert('Добавлено черновиков: ' + r.added + (r.errors.length ? '\n\nОшибки:\n' + r.errors.join('\n') : ''));
 }
 
-function guessCategory_(text) {
-  var best = 'Махалля', score = 0;
+function scoreCategory_(text) {
+  var best = '', score = 0;
   Object.keys(CATEGORY_WORDS).forEach(function (c) {
-    var n = CATEGORY_WORDS[c].filter(function (w) { return text.indexOf(w) >= 0; }).length;
+    // «социальн выплат» = в тексте есть обе части слова
+    var n = CATEGORY_WORDS[c].filter(function (w) { return w.split(' ').every(function (p) { return text.indexOf(p) >= 0; }); }).length;
     if (n > score) { score = n; best = c; }
   });
-  return score ? best : 'Махалля';
+  return { cat: best, score: score };
+}
+function guessCategory_(text) {
+  var r = scoreCategory_(text);
+  return r.score ? r.cat : 'Махалля';
+}
+
+/** Выполните один раз после setup(): переносит в таблицу стартовые новости с сайта (уже проверенные, published = да). */
+function importStarterNews() {
+  var list = JSON.parse(UrlFetchApp.fetch(SITE_URL + '/data/news.json').getContentText());
+  var news = sheet_('news', PUBLIC_SHEETS.news);
+  var head = news.getRange(1, 1, 1, news.getLastColumn()).getValues()[0].map(String);
+  var idCol = head.indexOf('id');
+  var have = {};
+  if (news.getLastRow() > 1) news.getRange(2, idCol + 1, news.getLastRow() - 1, 1).getValues().forEach(function (r) { have[r[0]] = true; });
+  var n = 0;
+  list.forEach(function (it) {
+    if (have[it.id]) return;
+    it.published = 'да';
+    news.appendRow(head.map(function (h) { return it[h] == null ? '' : it[h]; }));
+    n++;
+  });
+  clearCache();
+  return n;
 }
 
 /** Читает RSS 2.0 или Atom. Возвращает [{title, link, summary, date}]. */

@@ -86,7 +86,7 @@
     var p = CFG.API_URL && SHEETS[name]
       ? fetch(CFG.API_URL + "?sheet=" + encodeURIComponent(name))
           .then(function (r) { return r.json(); })
-          .then(function (d) { if (!Array.isArray(d)) throw new Error("bad"); return d; })
+          .then(function (d) { if (!Array.isArray(d) || !d.length) throw new Error("empty"); return d; }) // пустой лист — берём примеры из /data
           .catch(fromFile)
       : fromFile();
     return p.then(function (d) { cache[name] = d; return d; });
@@ -154,10 +154,12 @@
     "Здоровье": ["red", "healthPlus"], "Экономика": ["ochre", "card"], "Махалля": ["primary", "group"],
     "Обучение": ["terra", "learn"], "Льготы": ["ochre", "ben"], "Работа": ["primary", "shop"],
     "Коммунальные": ["terra", "home"], "Безопасность": ["red", "shield"], "Транспорт": ["primary", "map"],
-    "Платформа": ["primary", "news"]
+    "Культура": ["ochre", "museum"], "Платформа": ["primary", "news"]
   };
-  var CAT_ORDER = ["Здоровье", "Экономика", "Махалля", "Обучение", "Льготы", "Работа", "Коммунальные", "Безопасность", "Транспорт"];
+  var CAT_ORDER = ["Здоровье", "Экономика", "Махалля", "Обучение", "Льготы", "Работа", "Коммунальные", "Безопасность", "Транспорт", "Культура"];
   var ALL_REGION = "Весь регион";
+  var WIDE = ["Весь регион", "Весь Узбекистан", "Каракалпакстан", ""];  // новости, видные в любом районе
+  function placeLabel(d) { return !d || d === "Весь Узбекистан" ? "Узбекистан" : d; }
   function yes(v) { return v === true || /^(да|yes|true|1|ha)$/i.test(String(v || "").trim()); }
   function catInfo(c) { return NEWS_CATS[c] || ["primary", "news"]; }
   function dayOf(iso) { var d = new Date(String(iso).slice(0, 10) + "T00:00:00"); return isNaN(d) ? null : d; }
@@ -183,7 +185,7 @@
   }
   function newsRow(n) {
     return '<a class="card news-row" href="#news/' + encodeURIComponent(n.id) + '">' +
-      '<div class="news-row-meta">' + tagHtml(n.category) + '<span class="small muted">' + esc(n.district || ALL_REGION) + " · " + fmtDate(n.date) + "</span></div>" +
+      '<div class="news-row-meta">' + tagHtml(n.category) + '<span class="small muted">' + esc(placeLabel(n.district)) + " · " + fmtDate(n.date) + "</span></div>" +
       "<b>" + esc(n.title) + "</b>" + (n.summary ? '<span class="small muted">' + esc(n.summary) + "</span>" : "") +
       (n.source ? '<span class="src">Источник: ' + esc(n.source) + "</span>" : "") + "</a>";
   }
@@ -220,7 +222,7 @@
         if (!n) return '<div class="empty">Новость не найдена. <a href="#news">Все новости</a></div>';
         return '<article class="article">' +
           '<div class="page-head"><a class="icon-btn" href="#news" aria-label="Ко всем новостям">' + svg("back") + "</a>" +
-          tagHtml(n.category) + "<span class='muted small'>" + esc(n.district || ALL_REGION) + " · " + fmtDate(n.date) + "</span></div>" +
+          tagHtml(n.category) + "<span class='muted small'>" + esc(placeLabel(n.district)) + " · " + fmtDate(n.date) + "</span></div>" +
           "<h1>" + esc(n.title) + "</h1>" +
           (safeUrl(n.image) ? '<img src="' + esc(n.image) + '" alt="" style="border-radius:16px;margin:12px 0" />' : "") +
           '<div class="body">' + String(n.body || n.summary || "").split("\n").map(function (p) { return "<p>" + esc(p) + "</p>"; }).join("") + "</div>" +
@@ -234,11 +236,14 @@
       var nextIssue = addDays(curWeek, 7);
       var cat = viewNews.cat || "Все";
       var district = viewNews.district || "";
-      var districts = list.map(function (n) { return n.district; }).filter(function (d, i, a) { return d && d !== ALL_REGION && a.indexOf(d) === i; }).sort();
+      var districts = list.map(function (n) { return n.district; }).filter(function (d, i, a) { return d && WIDE.indexOf(d) < 0 && a.indexOf(d) === i; }).sort();
       function inWeek(n, ws) { var d = dayOf(n.date); return d && d >= ws && d < addDays(ws, 7); }
       function fits(n) {
         return (cat === "Все" || n.category === cat) &&
-          (!district || !n.district || n.district === district || n.district === ALL_REGION);
+          (!district ||
+            (district === "uz" ? n.district === "Весь Узбекистан" :
+             district === "kk" ? n.district !== "Весь Узбекистан" :
+             n.district === district || WIDE.indexOf(n.district || "") >= 0));
       }
 
       var pinned = list.filter(function (n) { return yes(n.pinned) && fits(n); }).slice(0, 2);
@@ -261,7 +266,7 @@
         (digest.length ? '<section class="hero digest">' +
           '<div class="ornament" aria-hidden="true"></div>' +
           '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;position:relative;z-index:1"><span class="pill">Дайджест недели</span><span class="small" style="opacity:.9">' + weekLabel(curWeek) + "</span></div>" +
-          '<h2 style="margin:0;color:#fff;position:relative;z-index:1">Главное за неделю для жителей Каракалпакстана</h2>' +
+          '<h2 style="margin:0;color:#fff;position:relative;z-index:1">Главное за неделю: Узбекистан и Каракалпакстан</h2>' +
           '<ol class="digest-list">' + digest.map(function (n) {
             return '<li><a href="#news/' + encodeURIComponent(n.id) + '"><span class="dg-cat">' + esc(n.category) + "</span> " + esc(n.title) + "</a></li>";
           }).join("") + "</ol>" +
@@ -271,9 +276,11 @@
         '<div class="chips section" style="margin-top:16px">' + cats.map(function (c) {
           return '<button class="chip' + (c === cat ? " active" : "") + '" data-newscat="' + esc(c) + '">' + esc(c) + "</button>";
         }).join("") + "</div>" +
-        '<div class="field" style="max-width:420px"><label for="news-district">Район</label><select id="news-district" data-newsdistrict>' +
-          '<option value="">Весь Каракалпакстан</option>' +
-          districts.map(function (d) { return "<option" + (d === district ? " selected" : "") + ">" + esc(d) + "</option>"; }).join("") +
+        '<div class="field" style="max-width:420px"><label for="news-district">География</label><select id="news-district" data-newsdistrict>' +
+          '<option value="">Все новости</option>' +
+          '<option value="uz"' + (district === "uz" ? " selected" : "") + ">Узбекистан: общие новости</option>" +
+          '<option value="kk"' + (district === "kk" ? " selected" : "") + ">Только Каракалпакстан</option>" +
+          (districts.length ? '<optgroup label="Город и районы">' + districts.map(function (d) { return "<option" + (d === district ? " selected" : "") + ">" + esc(d) + "</option>"; }).join("") + "</optgroup>" : "") +
         "</select></div>" +
 
         pinned.map(function (n) {
