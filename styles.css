@@ -264,3 +264,60 @@ th:first-child, td:first-child { text-align: left; }
 .pinned { display: flex; gap: 12px; align-items: flex-start; background: var(--red-soft); border-color: #f3c4d0; color: var(--ink); margin-bottom: 12px; }
 .pinned:hover { color: var(--ink); }
 .pinned svg { width: 24px; height: 24px; flex: none; fill: none; stroke: var(--red); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+/* ---------- Слайдер на главной ---------- */
+.hero-wrap { grid-template-columns: minmax(0, 1fr) 340px; align-items: stretch; }
+.slider { position: relative; border-radius: 26px; overflow: hidden; background: var(--primary); height: clamp(360px, 36vw, 440px); }
+.slides { display: flex; height: 100%; transition: transform .5s ease; }
+.slide { position: relative; flex: 0 0 100%; height: 100%; color: #fff; display: block; }
+.slide:hover { color: #fff; }
+.slide picture, .slide img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.slide::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(10,40,44,.88) 0%, rgba(10,40,44,.55) 45%, rgba(10,40,44,0) 78%); }
+.slide-txt { position: absolute; z-index: 1; left: 40px; bottom: 58px; max-width: 560px; display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
+.slide-title { font-size: clamp(1.5rem, 2.9vw, 2.4rem); font-weight: 800; line-height: 1.15; }
+.slide-text { font-size: 1rem; opacity: .92; line-height: 1.45; }
+.slide-btn { margin-top: 4px; }
+.slider-arrow { position: absolute; z-index: 2; bottom: 16px; width: 44px; height: 44px; border-radius: 50%; border: 0; background: rgba(255,255,255,.9); display: grid; place-items: center; cursor: pointer; }
+.slider-arrow svg { width: 22px; height: 22px; fill: none; stroke: var(--primary-dark); stroke-width: 2.4; stroke-linecap: round; }
+.slider-arrow.prev { right: 68px; } .slider-arrow.next { right: 16px; }
+.dots { position: absolute; z-index: 2; left: 40px; bottom: 20px; display: flex; gap: 8px; }
+.dot { width: 10px; height: 10px; border-radius: 99px; border: 0; padding: 0; background: rgba(255,255,255,.5); cursor: pointer; transition: width .2s; }
+.dot.active { width: 28px; background: var(--sand-light); }
+.search-bar { max-width: none; margin-top: 16px; border: 1px solid var(--line); }
+
+/* Погода и курсы */
+.side-widgets { display: flex; flex-direction: column; gap: 12px; }
+.widget { background: #fff; border-radius: 22px; padding: 16px 18px; display: flex; flex-direction: column; gap: 10px; border: 1px solid rgba(231,220,200,.6); }
+.widget.weather { background: var(--primary-soft); color: var(--primary-dark); }
+.widget.rates { flex: 1; }
+.w-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-size: .88rem; }
+.w-head span { font-size: .76rem; color: var(--muted); }
+.w-now { display: flex; align-items: center; gap: 14px; }
+.w-now > b { font-size: 2rem; line-height: 1; color: var(--ink); }
+.w-now > span { display: flex; flex-direction: column; }
+.w-days { display: flex; gap: 6px; }
+.w-day { flex: 1; display: flex; flex-direction: column; align-items: center; background: rgba(255,255,255,.6); border-radius: 10px; padding: 6px 0; font-size: .72rem; }
+.w-day b { font-size: .82rem; color: var(--ink); }
+.rate { display: flex; align-items: center; gap: 10px; padding: 7px 0; border-top: 1px solid #efe6d6; font-size: .85rem; }
+.rc { width: 38px; color: var(--primary-dark); } .rn { flex: 1; color: var(--muted); } .rv { font-size: .95rem; }
+.rd { width: 58px; text-align: right; font-size: .72rem; font-weight: 700; }
+.rd.up { color: var(--terra); } .rd.down { color: var(--primary); }
+
+@media (max-width: 900px) {
+  .hero-wrap { grid-template-columns: 1fr; }
+  .slider { height: 470px; border-radius: 22px; }
+  .slide::after { background: linear-gradient(0deg, rgba(10,40,44,.9) 0%, rgba(10,40,44,.55) 50%, rgba(10,40,44,0) 85%); }
+  .slide-txt { left: 20px; right: 20px; bottom: 46px; }
+  .slide-text { font-size: .9rem; }
+  .slider-arrow { display: none; }
+  .dots { left: 20px; bottom: 18px; }
+  .side-widgets { flex-direction: row; }
+  .side-widgets .widget { flex: 1; min-width: 0; padding: 12px; }
+  .w-days, .widget .small[href] { display: none; }
+  .w-now > b { font-size: 1.5rem; }
+  .rn, .rd { display: none; }
+  .w-head span { display: none; }
+  .w-now { flex-direction: column; align-items: flex-start; gap: 4px; }
+  .rate { padding: 5px 0; }
+}
+@media (prefers-reduced-motion: reduce) { .slides { transition: none; } }
