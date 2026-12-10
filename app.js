@@ -149,15 +149,43 @@
     });
   }
 
+  /* ---------- Новости: рубрики, недели, дайджест ---------- */
+  var NEWS_CATS = {
+    "Здоровье": ["red", "healthPlus"], "Экономика": ["ochre", "card"], "Махалля": ["primary", "group"],
+    "Обучение": ["terra", "learn"], "Льготы": ["ochre", "ben"], "Работа": ["primary", "shop"],
+    "Коммунальные": ["terra", "home"], "Безопасность": ["red", "shield"], "Транспорт": ["primary", "map"],
+    "Платформа": ["primary", "news"]
+  };
+  var CAT_ORDER = ["Здоровье", "Экономика", "Махалля", "Обучение", "Льготы", "Работа", "Коммунальные", "Безопасность", "Транспорт"];
+  var ALL_REGION = "Весь регион";
+  function yes(v) { return v === true || /^(да|yes|true|1|ha)$/i.test(String(v || "").trim()); }
+  function catInfo(c) { return NEWS_CATS[c] || ["primary", "news"]; }
+  function dayOf(iso) { var d = new Date(String(iso).slice(0, 10) + "T00:00:00"); return isNaN(d) ? null : d; }
+  function weekStart(d) { var x = new Date(d); x.setHours(0, 0, 0, 0); x.setDate(x.getDate() - ((x.getDay() + 6) % 7)); return x; }
+  function isoDay(d) { return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
+  function addDays(d, n) { var x = new Date(d); x.setDate(x.getDate() + n); return x; }
+  function weekLabel(ws) {
+    var we = addDays(ws, 6);
+    var m1 = ws.toLocaleDateString("ru-RU", { month: "long" }), m2 = we.toLocaleDateString("ru-RU", { month: "long" });
+    return ws.getDate() + (m1 === m2 ? "" : " " + ws.toLocaleDateString("ru-RU", { day: "numeric", month: "long" }).replace(/^\d+\s/, "")) + "–" + we.getDate() + " " + we.toLocaleDateString("ru-RU", { day: "numeric", month: "long" }).replace(/^\d+\s/, "");
+  }
+  function sortNews(list) { return list.slice().sort(function (a, b) { return String(b.date).localeCompare(String(a.date)); }); }
+  function tagHtml(cat) { return '<span class="tag ' + (catInfo(cat)[0] === "primary" ? "" : catInfo(cat)[0]) + '">' + esc(cat) + "</span>"; }
+
   function newsCard(n) {
-    var colors = { "Безопасность": "red", "Обучение": "terra", "Финансы": "ochre", "Здоровье": "red" };
-    var c = colors[n.category] || "primary";
+    var ci = catInfo(n.category);
     var cover = safeUrl(n.image)
       ? '<div class="cover"><img src="' + esc(n.image) + '" alt="" loading="lazy" /></div>'
-      : '<div class="cover c-' + c + '">' + svg(n.category === "Безопасность" ? "shield" : "news") + "</div>";
+      : '<div class="cover c-' + ci[0] + '">' + svg(ci[1]) + "</div>";
     return '<a class="card news-card" href="#news/' + encodeURIComponent(n.id) + '">' + cover +
-      '<span class="news-meta" style="color:var(--' + (c === "primary" ? "primary" : c) + ')">' + esc(n.category) + " · " + fmtDate(n.date) + "</span>" +
+      '<span class="news-meta" style="color:var(--' + ci[0] + ')">' + esc(n.category) + " · " + fmtDate(n.date) + "</span>" +
       "<h3 style='margin:0'>" + esc(n.title) + '</h3><span class="muted small">' + esc(n.summary) + "</span></a>";
+  }
+  function newsRow(n) {
+    return '<a class="card news-row" href="#news/' + encodeURIComponent(n.id) + '">' +
+      '<div class="news-row-meta">' + tagHtml(n.category) + '<span class="small muted">' + esc(n.district || ALL_REGION) + " · " + fmtDate(n.date) + "</span></div>" +
+      "<b>" + esc(n.title) + "</b>" + (n.summary ? '<span class="small muted">' + esc(n.summary) + "</span>" : "") +
+      (n.source ? '<span class="src">Источник: ' + esc(n.source) + "</span>" : "") + "</a>";
   }
 
   /* ---------- Поиск ---------- */
@@ -169,7 +197,7 @@
     Promise.all([load("news"), load("courses"), load("clinics"), load("places"), load("offers")]).then(function (r) {
       var hits = [];
       function m() { return Array.prototype.some.call(arguments, function (s) { return String(s || "").toLowerCase().indexOf(term) >= 0; }); }
-      r[0].forEach(function (n) { if (m(n.title, n.summary)) hits.push(["#news/" + n.id, "Новости", n.title]); });
+      r[0].forEach(function (n) { if (m(n.title, n.summary, n.category, n.district)) hits.push(["#news/" + n.id, "Новости", n.title]); });
       r[1].forEach(function (c) { if (m(c.title, c.summary)) hits.push(["#learn/" + c.id, "Курс", c.title]); });
       r[2].forEach(function (c) { if (m(c.name, c.district, c.type)) hits.push(["#health/clinics", "Здоровье", c.name]); });
       r[3].forEach(function (p) { if (m(p.name, p.kind)) hits.push(["#leisure", "Отдых", p.name]); });
@@ -183,28 +211,108 @@
   }
 
   /* ---------- Новости ---------- */
-  function viewNews(id) {
-    return load("news").then(function (list) {
-      list = list.slice().sort(function (a, b) { return String(b.date).localeCompare(String(a.date)); });
+  function viewNews(id, sub) {
+    return load("news").then(function (raw) {
+      var list = sortNews(raw);
+      if (id === "week" && sub) return newsWeekView(list, sub);
       if (id) {
         var n = list.find(function (x) { return String(x.id) === id; });
         if (!n) return '<div class="empty">Новость не найдена. <a href="#news">Все новости</a></div>';
         return '<article class="article">' +
           '<div class="page-head"><a class="icon-btn" href="#news" aria-label="Ко всем новостям">' + svg("back") + "</a>" +
-          '<span class="tag">' + esc(n.category) + "</span><span class='muted small'>" + fmtDate(n.date) + "</span></div>" +
+          tagHtml(n.category) + "<span class='muted small'>" + esc(n.district || ALL_REGION) + " · " + fmtDate(n.date) + "</span></div>" +
           "<h1>" + esc(n.title) + "</h1>" +
           (safeUrl(n.image) ? '<img src="' + esc(n.image) + '" alt="" style="border-radius:16px;margin:12px 0" />' : "") +
           '<div class="body">' + String(n.body || n.summary || "").split("\n").map(function (p) { return "<p>" + esc(p) + "</p>"; }).join("") + "</div>" +
-          (safeUrl(n.link) ? '<p><a class="btn btn-soft" href="' + esc(n.link) + '" target="_blank" rel="noopener">Источник</a></p>' : "") +
+          '<div class="notice teal">Источник: <b>' + esc(n.source || "Imkon") + "</b>" +
+            (safeUrl(n.link) ? ' · <a href="' + esc(n.link) + '" target="_blank" rel="noopener">читать полностью на сайте источника</a>' : "") + "</div>" +
         "</article>";
       }
-      var cats = ["Все"].concat(list.map(function (n) { return n.category; }).filter(function (c, i, a) { return c && a.indexOf(c) === i; }));
-      var cur = viewNews.cat || "Все";
-      var shown = list.filter(function (n) { return cur === "Все" || n.category === cur; });
-      return pageHead("Новости региона") +
-        '<div class="chips">' + cats.map(function (c) { return '<button class="chip' + (c === cur ? " active" : "") + '" data-newscat="' + esc(c) + '">' + esc(c) + "</button>"; }).join("") + "</div>" +
-        (shown.length ? '<div class="grid grid-3">' + shown.map(newsCard).join("") + "</div>" : '<div class="empty">Пока нет новостей.</div>');
+
+      var latest = list.length ? dayOf(list[0].date) : new Date();
+      var curWeek = weekStart(latest || new Date());
+      var nextIssue = addDays(curWeek, 7);
+      var cat = viewNews.cat || "Все";
+      var district = viewNews.district || "";
+      var districts = list.map(function (n) { return n.district; }).filter(function (d, i, a) { return d && d !== ALL_REGION && a.indexOf(d) === i; }).sort();
+      function inWeek(n, ws) { var d = dayOf(n.date); return d && d >= ws && d < addDays(ws, 7); }
+      function fits(n) {
+        return (cat === "Все" || n.category === cat) &&
+          (!district || !n.district || n.district === district || n.district === ALL_REGION);
+      }
+
+      var pinned = list.filter(function (n) { return yes(n.pinned) && fits(n); }).slice(0, 2);
+      var thisWeek = list.filter(function (n) { return inWeek(n, curWeek); });
+      var digest = thisWeek.filter(function (n) { return yes(n.digest); });
+      if (digest.length < 3) digest = digest.concat(thisWeek.filter(function (n) { return digest.indexOf(n) < 0 && !yes(n.pinned); })).slice(0, 3);
+      var shownWeek = thisWeek.filter(function (n) { return fits(n) && !yes(n.pinned); });
+      var earlier = list.filter(function (n) { return !inWeek(n, curWeek) && fits(n) && !yes(n.pinned); }).slice(0, 12);
+
+      var weeks = {};
+      list.forEach(function (n) { var d = dayOf(n.date); if (!d) return; var k = isoDay(weekStart(d)); if (k !== isoDay(curWeek)) weeks[k] = (weeks[k] || 0) + 1; });
+      var weekKeys = Object.keys(weeks).sort().reverse().slice(0, 8);
+      var cats = ["Все"].concat(CAT_ORDER);
+
+      return '<div class="page-head"><a class="icon-btn" href="#home" aria-label="На главную">' + svg("back") + "</a>" +
+          '<div style="flex:1;min-width:0"><h1>Новости</h1><div class="small muted">Обновлено ' +
+          (latest ? latest.toLocaleDateString("ru-RU", { weekday: "short", day: "numeric", month: "long" }) : "—") +
+          " · следующий выпуск " + nextIssue.toLocaleDateString("ru-RU", { day: "numeric", month: "long" }) + "</div></div></div>" +
+
+        (digest.length ? '<section class="hero digest">' +
+          '<div class="ornament" aria-hidden="true"></div>' +
+          '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;position:relative;z-index:1"><span class="pill">Дайджест недели</span><span class="small" style="opacity:.9">' + weekLabel(curWeek) + "</span></div>" +
+          '<h2 style="margin:0;color:#fff;position:relative;z-index:1">Главное за неделю для жителей Каракалпакстана</h2>' +
+          '<ol class="digest-list">' + digest.map(function (n) {
+            return '<li><a href="#news/' + encodeURIComponent(n.id) + '"><span class="dg-cat">' + esc(n.category) + "</span> " + esc(n.title) + "</a></li>";
+          }).join("") + "</ol>" +
+          '<div style="position:relative;z-index:1"><a class="btn btn-sand" href="#news/week/' + isoDay(curWeek) + '">Читать дайджест</a></div>' +
+        "</section>" : "") +
+
+        '<div class="chips section" style="margin-top:16px">' + cats.map(function (c) {
+          return '<button class="chip' + (c === cat ? " active" : "") + '" data-newscat="' + esc(c) + '">' + esc(c) + "</button>";
+        }).join("") + "</div>" +
+        '<div class="field" style="max-width:420px"><label for="news-district">Район</label><select id="news-district" data-newsdistrict>' +
+          '<option value="">Весь Каракалпакстан</option>' +
+          districts.map(function (d) { return "<option" + (d === district ? " selected" : "") + ">" + esc(d) + "</option>"; }).join("") +
+        "</select></div>" +
+
+        pinned.map(function (n) {
+          return '<a class="card pinned" href="#news/' + encodeURIComponent(n.id) + '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 16H3zM12 10v4M12 17v.5"/></svg>' +
+            '<span class="stack" style="gap:3px"><span class="small" style="color:var(--red);font-weight:800">Важно · ' + esc(n.category) + "</span><b>" + esc(n.title) + "</b>" +
+            (n.source ? '<span class="small muted">Источник: ' + esc(n.source) + "</span>" : "") + "</span></a>";
+        }).join("") +
+
+        '<section class="section"><div class="section-head"><h2>' + (cat === "Все" ? "Новости недели" : esc(cat) + ": новости недели") + "</h2></div>" +
+          (shownWeek.length ? '<div class="grid grid-2">' + shownWeek.map(newsRow).join("") + "</div>"
+            : '<div class="card muted">На этой неделе новостей по выбранной теме нет. Следующий выпуск — ' + nextIssue.toLocaleDateString("ru-RU", { day: "numeric", month: "long" }) + ".</div>") +
+        "</section>" +
+        (earlier.length ? '<section class="section"><div class="section-head"><h2>Ранее</h2></div><div class="grid grid-2">' + earlier.map(newsRow).join("") + "</div></section>" : "") +
+
+        '<section class="section grid grid-2" style="align-items:start">' +
+          (CFG.TELEGRAM_URL && safeUrl(CFG.TELEGRAM_URL) ? '<div class="card stack"><b style="font-size:1.05rem">Получать дайджест каждую неделю</b><span class="small muted">Главные новости по понедельникам — в Telegram-канале Imkon.</span><a class="btn btn-primary" href="' + esc(CFG.TELEGRAM_URL) + '" target="_blank" rel="noopener">Подписаться в Telegram</a></div>' : "") +
+          (weekKeys.length ? '<div class="card stack"><b style="font-size:1.05rem">Архив дайджестов</b>' + weekKeys.map(function (k) {
+            return '<a class="item" href="#news/week/' + k + '"><span class="txt"><b>' + weekLabel(dayOf(k)) + "</b></span><span class='small muted'>" + weeks[k] + " " + plural(weeks[k], "новость", "новости", "новостей") + "</span>" + chev() + "</a>";
+          }).join("") + "</div>" : "") +
+        "</section>";
     });
+  }
+  function plural(n, one, few, many) {
+    var m10 = n % 10, m100 = n % 100;
+    return m10 === 1 && m100 !== 11 ? one : m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14) ? few : many;
+  }
+  function newsWeekView(list, key) {
+    var ws = dayOf(key);
+    if (!ws) return '<div class="empty">Неделя не найдена. <a href="#news">Все новости</a></div>';
+    ws = weekStart(ws);
+    var items = list.filter(function (n) { var d = dayOf(n.date); return d && d >= ws && d < addDays(ws, 7); });
+    var byCat = {};
+    items.forEach(function (n) { (byCat[n.category] = byCat[n.category] || []).push(n); });
+    var order = CAT_ORDER.concat(Object.keys(byCat).filter(function (c) { return CAT_ORDER.indexOf(c) < 0; }));
+    return '<div class="page-head"><a class="icon-btn" href="#news" aria-label="Ко всем новостям">' + svg("back") + "</a>" +
+        '<div style="flex:1"><h1>Дайджест: ' + weekLabel(ws) + '</h1><div class="small muted">' + items.length + " " + plural(items.length, "новость", "новости", "новостей") + "</div></div></div>" +
+      (items.length ? order.filter(function (c) { return byCat[c]; }).map(function (c) {
+        return '<section class="section"><div class="section-head"><h2>' + esc(c) + '</h2></div><div class="grid grid-2">' + byCat[c].map(newsRow).join("") + "</div></section>";
+      }).join("") : '<div class="empty">За эту неделю новостей нет.</div>');
   }
 
   /* ---------- Здоровье и льготы ---------- */
@@ -512,7 +620,7 @@
     var q = {}, i = h.indexOf("?");
     if (i >= 0) { h.slice(i + 1).split("&").forEach(function (kv) { var p = kv.split("="); q[p[0]] = p.slice(1).join("="); }); h = h.slice(0, i); }
     var parts = h.split("/");
-    return { name: parts[0], arg: parts[1], params: q };
+    return { name: parts[0], arg: parts[1], sub: parts[2], params: q };
   }
   var routes = {
     home: viewHome, news: viewNews, health: viewHealth, learn: viewLearn, community: viewCommunity,
@@ -527,7 +635,7 @@
     var active = navGroup[r.name] || r.name;
     document.querySelectorAll("[data-route]").forEach(function (a) { a.classList.toggle("active", a.getAttribute("data-route") === active); });
     var arg = r.name === "apply" ? r.params : r.arg;
-    Promise.resolve(fn(arg)).then(function (out) {
+    Promise.resolve(fn(arg, r.sub)).then(function (out) {
       var html = typeof out === "string" ? out : out.html;
       var anchor = typeof out === "string" ? null : out.anchor;
       app.innerHTML = html;
@@ -584,6 +692,7 @@
 
   document.addEventListener("change", function (e) {
     if (e.target.dataset.district !== undefined) { viewHealth.district = e.target.value; render(); }
+    if (e.target.dataset.newsdistrict !== undefined) { viewNews.district = e.target.value; render(); }
   });
 
   document.addEventListener("submit", function (e) {

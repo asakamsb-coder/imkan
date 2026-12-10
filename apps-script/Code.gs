@@ -11,7 +11,7 @@
 
 // Листы, которые сайт может читать (всё остальное — закрыто).
 var PUBLIC_SHEETS = {
-  news:      ['id', 'date', 'category', 'title', 'summary', 'body', 'image', 'link', 'published'],
+  news:      ['id', 'date', 'category', 'district', 'title', 'summary', 'body', 'source', 'link', 'image', 'pinned', 'digest', 'published'],
   offers:    ['id', 'bank', 'color', 'type', 'rate', 'term_max', 'amount_max', 'features', 'link', 'published'],
   questions: ['id', 'date', 'author', 'topic', 'question', 'answer', 'answered_by', 'published'],
   clinics:   ['id', 'district', 'type', 'name', 'address', 'phone', 'hours', 'map', 'published'],
@@ -89,12 +89,16 @@ function doPost(e) {
 function setup() {
   Object.keys(PUBLIC_SHEETS).forEach(function (name) { sheet_(name, PUBLIC_SHEETS[name]); });
   Object.keys(INBOX).forEach(function (k) { sheet_(INBOX[k].sheet, INBOX[k].cols); });
+  var src = sheet_('sources', SOURCE_COLS);
+  if (src.getLastRow() === 1) {
+    src.appendRow(['Пример: название сайта', 'https://example.uz/rss', 'авто', 'Весь регион', 'Каракалпак, Нукус, Qoraqalpog', 'нет']);
+  }
 
   var news = SpreadsheetApp.getActive().getSheetByName('news');
   if (news.getLastRow() === 1) {
-    news.appendRow(['n1', new Date(), 'Платформа', 'Запуск платформы Imkon',
+    news.appendRow(['n1', new Date(), 'Платформа', 'Весь регион', 'Запуск платформы Imkon',
       'Новости, обучение, здоровье, кредиты и отдых — в одном месте.',
-      'Это пример новости. Замените её своей.', '', '', 'да']);
+      'Это пример новости. Замените её своей.', 'Imkon', '', '', '', '', 'да']);
   }
 }
 
@@ -119,4 +123,142 @@ function sheet_(name, cols) {
 
 function json_(obj) {
   return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
+}
+
+
+/* =====================================================================
+   ЕЖЕНЕДЕЛЬНЫЕ НОВОСТИ
+   Лист «sources» — откуда собирать новости (RSS или Atom-ленты):
+     name      — название источника (покажется на сайте как «Источник»)
+     url       — адрес RSS-ленты
+     category  — рубрика или «авто» (определится по словам в заголовке)
+     district  — район или «Весь регион»
+     keywords  — брать только новости, где есть эти слова (через запятую); пусто = все
+     active    — «да», чтобы источник работал
+   Раз в неделю collectNews() кладёт свежие новости в лист «news» как ЧЕРНОВИКИ
+   (колонка published пустая). Вы проверяете их и ставите «да» — новость на сайте.
+   ===================================================================== */
+
+var SOURCE_COLS = ['name', 'url', 'category', 'district', 'keywords', 'active'];
+
+// Слова для автоопределения рубрики (рус., узб., каракалп.).
+var CATEGORY_WORDS = {
+  'Здоровье':     ['здрав', 'больниц', 'поликлиник', 'врач', 'медицин', 'вакцин', 'прививк', 'sog\'liq', 'shifokor', 'kasalxona', 'densawl'],
+  'Льготы':       ['пособи', 'льгот', 'пенси', 'выплат', 'малообеспеч', 'инвалид', 'nafaqa', 'pensiya', 'imtiyoz'],
+  'Махалля':      ['махалл', 'mahalla', 'хоким', 'hokim', 'сход граждан'],
+  'Экономика':    ['эконом', 'кредит', 'бизнес', 'предприним', 'инвест', 'налог', 'iqtisod', 'tadbirkor', 'soliq'],
+  'Обучение':     ['школ', 'обучени', 'образован', 'курс', 'студент', 'университет', 'ta\'lim', 'maktab', 'talaba'],
+  'Работа':       ['ваканс', 'работ', 'занятост', 'трудоустр', 'ish o\'rni', 'bandlik'],
+  'Коммунальные': ['газ', 'электр', 'вод', 'отоплен', 'коммунал', 'svet', 'elektr', 'suv'],
+  'Безопасность': ['мошенни', 'безопас', 'полици', 'пожар', 'firibgar', 'xavfsiz'],
+  'Транспорт':    ['дорог', 'транспорт', 'автобус', 'поезд', 'авиа', 'yo\'l', 'avtobus', 'poyezd']
+};
+
+/** Собрать новости за последние 8 дней со всех активных источников в черновики. */
+function collectNews() {
+  var ss = SpreadsheetApp.getActive();
+  var src = sheet_('sources', SOURCE_COLS);
+  var news = sheet_('news', PUBLIC_SHEETS.news);
+  var head = news.getRange(1, 1, 1, news.getLastColumn()).getValues()[0].map(String);
+  var linkCol = head.indexOf('link');
+  var known = {};
+  if (news.getLastRow() > 1 && linkCol >= 0) {
+    news.getRange(2, linkCol + 1, news.getLastRow() - 1, 1).getValues().forEach(function (r) { if (r[0]) known[String(r[0])] = true; });
+  }
+  var since = new Date(Date.now() - 8 * 24 * 3600 * 1000);
+  var added = 0, errors = [];
+
+  src.getDataRange().getValues().slice(1).forEach(function (row) {
+    var s = {}; SOURCE_COLS.forEach(function (c, i) { s[c] = row[i]; });
+    if (String(s.active).toLowerCase() !== 'да' || !s.url) return;
+    var words = String(s.keywords || '').split(',').map(function (w) { return w.trim().toLowerCase(); }).filter(String);
+    try {
+      readFeed_(String(s.url)).forEach(function (it) {
+        if (!it.link || known[it.link] || (it.date && it.date < since)) return;
+        var text = (it.title + ' ' + it.summary).toLowerCase();
+        if (words.length && !words.some(function (w) { return text.indexOf(w) >= 0; })) return;
+        var cat = (!s.category || String(s.category).toLowerCase() === 'авто') ? guessCategory_(text) : String(s.category);
+        var rec = {
+          id: 'a' + Utilities.getUuid().slice(0, 8), date: it.date || new Date(), category: cat,
+          district: s.district || 'Весь регион', title: it.title.slice(0, 200),
+          summary: it.summary.slice(0, 300), body: '', source: s.name, link: it.link,
+          image: '', pinned: '', digest: '', published: '' // черновик
+        };
+        news.appendRow(head.map(function (h) { return rec[h] == null ? '' : rec[h]; }));
+        known[it.link] = true; added++;
+      });
+    } catch (e) {
+      errors.push(s.name + ': ' + e.message);
+    }
+  });
+
+  clearCache();
+  PropertiesService.getScriptProperties().setProperty('lastCollect', JSON.stringify({ at: new Date(), added: added, errors: errors }));
+  return { added: added, errors: errors };
+}
+
+/** Понедельник: собрать новости и прислать владельцу таблицы письмо-напоминание. */
+function weeklyNewsJob() {
+  var res = collectNews();
+  var ss = SpreadsheetApp.getActive();
+  var body = 'Добрый день!\n\n' +
+    'Собрано новых черновиков новостей: ' + res.added + '.\n' +
+    'Откройте лист «news», проверьте новости и поставьте «да» в колонке published у тех, что публикуем.\n' +
+    'Отметьте «да» в колонке digest у 3 главных новостей недели и в pinned — у срочных объявлений.\n\n' +
+    (res.errors.length ? 'Не удалось прочитать источники:\n' + res.errors.join('\n') + '\n\n' : '') +
+    'Таблица: ' + ss.getUrl();
+  MailApp.sendEmail(Session.getEffectiveUser().getEmail(), 'Imkon: новости недели ждут проверки (' + res.added + ')', body);
+}
+
+/** Выполните один раз: включает еженедельный сбор по понедельникам в 7:00. */
+function setupWeeklyTrigger() {
+  ScriptApp.getProjectTriggers().forEach(function (t) {
+    if (t.getHandlerFunction() === 'weeklyNewsJob') ScriptApp.deleteTrigger(t);
+  });
+  ScriptApp.newTrigger('weeklyNewsJob').timeBased().onWeekDay(ScriptApp.WeekDay.MONDAY).atHour(7).create();
+}
+
+/** Меню «Imkon» в таблице. */
+function onOpen() {
+  SpreadsheetApp.getUi().createMenu('Imkon')
+    .addItem('Собрать новости сейчас', 'collectNewsMenu_')
+    .addItem('Обновить сайт (сбросить кэш)', 'clearCache')
+    .addToUi();
+}
+function collectNewsMenu_() {
+  var r = collectNews();
+  SpreadsheetApp.getUi().alert('Добавлено черновиков: ' + r.added + (r.errors.length ? '\n\nОшибки:\n' + r.errors.join('\n') : ''));
+}
+
+function guessCategory_(text) {
+  var best = 'Махалля', score = 0;
+  Object.keys(CATEGORY_WORDS).forEach(function (c) {
+    var n = CATEGORY_WORDS[c].filter(function (w) { return text.indexOf(w) >= 0; }).length;
+    if (n > score) { score = n; best = c; }
+  });
+  return score ? best : 'Махалля';
+}
+
+/** Читает RSS 2.0 или Atom. Возвращает [{title, link, summary, date}]. */
+function readFeed_(url) {
+  var res = UrlFetchApp.fetch(url, { muteHttpExceptions: true, followRedirects: true });
+  if (res.getResponseCode() >= 400) throw new Error('HTTP ' + res.getResponseCode());
+  var root = XmlService.parse(res.getContentText()).getRootElement();
+  var out = [];
+  var clean = function (s) { return String(s || '').replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ').trim(); };
+  var channel = root.getChild('channel');
+  if (channel) { // RSS
+    channel.getChildren('item').forEach(function (i) {
+      var d = new Date(i.getChildText('pubDate') || '');
+      out.push({ title: clean(i.getChildText('title')), link: clean(i.getChildText('link')), summary: clean(i.getChildText('description')).slice(0, 300), date: isNaN(d) ? null : d });
+    });
+  } else { // Atom
+    var ns = root.getNamespace();
+    root.getChildren('entry', ns).forEach(function (e) {
+      var l = e.getChild('link', ns);
+      var d = new Date(e.getChildText('updated', ns) || e.getChildText('published', ns) || '');
+      out.push({ title: clean(e.getChildText('title', ns)), link: l ? l.getAttribute('href').getValue() : '', summary: clean(e.getChildText('summary', ns)).slice(0, 300), date: isNaN(d) ? null : d });
+    });
+  }
+  return out;
 }

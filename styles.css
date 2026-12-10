@@ -248,3 +248,19 @@ th:first-child, td:first-child { text-align: left; }
 @media (max-width: 360px) {
   .tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
+
+/* ---------- Новости недели ---------- */
+.digest { gap: 12px; }
+.digest-list { margin: 0; padding: 0; list-style: none; counter-reset: dg; display: flex; flex-direction: column; gap: 10px; position: relative; z-index: 1; }
+.digest-list li { counter-increment: dg; display: flex; gap: 10px; align-items: flex-start; }
+.digest-list li::before { content: counter(dg); width: 24px; height: 24px; border-radius: 50%; background: var(--sand-light); color: var(--primary-dark); font-size: .78rem; font-weight: 800; display: grid; place-items: center; flex: none; }
+.digest-list a { color: #fff; line-height: 1.4; }
+.digest-list a:hover { text-decoration: underline; color: #fff; }
+.dg-cat { font-size: .72rem; font-weight: 800; background: rgba(255, 255, 255, .18); padding: 1px 7px; border-radius: 99px; margin-right: 4px; }
+.news-row { display: flex; flex-direction: column; gap: 6px; color: var(--ink); }
+.news-row:hover { color: var(--ink); border-color: var(--primary); }
+.news-row-meta { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.src { font-size: .78rem; font-weight: 700; color: var(--primary); }
+.pinned { display: flex; gap: 12px; align-items: flex-start; background: var(--red-soft); border-color: #f3c4d0; color: var(--ink); margin-bottom: 12px; }
+.pinned:hover { color: var(--ink); }
+.pinned svg { width: 24px; height: 24px; flex: none; fill: none; stroke: var(--red); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }

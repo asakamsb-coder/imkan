@@ -6,5 +6,6 @@
   а заявки сохраняются только в браузере (для проверки).
 */
 window.IMKON_CONFIG = {
-  API_URL: "" // например: "https://script.google.com/macros/s/XXXX/exec"
+  API_URL: "",      // например: "https://script.google.com/macros/s/XXXX/exec"
+  TELEGRAM_URL: ""  // ссылка на Telegram-канал для еженедельного дайджеста, например: "https://t.me/imkon_news"
 };
