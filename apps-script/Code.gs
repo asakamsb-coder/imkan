@@ -495,5 +495,6 @@ function folder_(name) {
 
 /** Выполните один раз из редактора, чтобы разрешить скрипту сохранять фото в Google Диск. */
 function authorizeDrive() {
-  DriveApp.getRootFolder();
+  var f = folder_('Imkon — фото сайта');   // создаёт папку для фото — Google спросит право на запись в Диск
+  Logger.log('Папка для фото готова: ' + f.getUrl());
 }
