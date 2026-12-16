@@ -971,7 +971,7 @@
     if (window.ImkonAdmin) return go();
     app.innerHTML = '<div class="loader">' + T("loading") + '</div>';
     var s = document.createElement("script");
-    s.src = "admin.js?v=2"; s.onload = go;
+    s.src = "admin.js?v=3"; s.onload = go;
     s.onerror = function () { app.innerHTML = '<div class="empty">Не удалось загрузить админ-панель.</div>'; };
     document.head.appendChild(s);
   }

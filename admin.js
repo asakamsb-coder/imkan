@@ -174,13 +174,15 @@
     var drafts = list.filter(function (n) { return !yes(n.published); });
     var pub = list.filter(function (n) { return yes(n.published); });
     var shown = S.newsFilter === "draft" ? drafts : pub;
-    return '<div class="adm-head"><div><h1>Новости</h1><p class="muted small">Черновики собираются автоматически каждый понедельник. Проверьте и опубликуйте нужные.</p></div>' +
-      '<div class="btn-row" style="flex:none"><button class="btn btn-soft" data-adm="collect">Собрать новости сейчас</button><button class="btn btn-primary" data-adm="add-news">+ Новость</button></div></div>' +
+    return '<div class="adm-head"><div><h1>Новости</h1><p class="muted small">Черновики собираются автоматически каждый понедельник. Проверьте и опубликуйте нужные.' +
+        (S.updatedAt ? " Список обновлён в " + S.updatedAt + "." : "") + '</p></div>' +
+      '<div class="btn-row" style="flex:none"><button class="btn btn-soft adm-refresh" data-adm="refresh" title="Загрузить свежий список из таблицы"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5"/></svg>Обновить</button><button class="btn btn-soft" data-adm="collect">Собрать новости сейчас</button><button class="btn btn-primary" data-adm="add-news">+ Новость</button></div></div>' +
       '<div class="chips"><button class="chip' + (S.newsFilter === "draft" ? " active" : "") + '" data-adm-nf="draft">Черновики (' + drafts.length + ')</button>' +
       '<button class="chip' + (S.newsFilter === "pub" ? " active" : "") + '" data-adm-nf="pub">Опубликованные (' + pub.length + ")</button></div>" +
       (S.newsEdit ? newsForm(S.newsEdit) : "") +
       (shown.length ? '<div class="stack">' + shown.map(function (n) {
         return '<div class="card adm-news"><div class="news-row-meta"><span class="tag">' + esc(n.category || "—") + '</span><span class="small muted">' + esc(n.district || "") + " · " + fmtD(n.date) + (n.source ? " · " + esc(n.source) : "") + "</span>" +
+            (n.lang ? '<span class="tag">' + esc(String(n.lang).toUpperCase()) + "</span>" : "") +
             (yes(n.digest) ? '<span class="tag ochre">Дайджест</span>' : "") + (yes(n.pinned) ? '<span class="tag red">Важно</span>' : "") + "</div>" +
           "<b>" + esc(n.title) + "</b>" + (n.summary ? '<span class="small muted">' + esc(String(n.summary).slice(0, 220)) + "</span>" : "") +
           (n.link ? '<a class="small" href="' + esc(n.link) + '" target="_blank" rel="noopener">Открыть источник ↗</a>' : "") +
@@ -230,7 +232,7 @@
   function loadAll() {
     busy(true);
     return Promise.all([api("list", { sheet: "slides" }), api("list", { sheet: "news" }), api("list", { sheet: "inbox_applications" })])
-      .then(function (r) { S.slides = r[0].rows; S.news = r[1].rows; S.apps = r[2].rows; if (S.sel != null && S.sel >= S.slides.length) S.sel = null; })
+      .then(function (r) { S.slides = r[0].rows; S.news = r[1].rows; S.apps = r[2].rows; S.updatedAt = new Date().toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" }); if (S.sel != null && S.sel >= S.slides.length) S.sel = null; })
       .catch(function (e) { toast(e.message); })
       .then(function () { busy(false); render(); });
   }
@@ -290,6 +292,14 @@
     if (d.admNf) { S.newsFilter = d.admNf; render(); return; }
     if (d.adm === "add-news") { S.newsEdit = { date: today(), district: "Весь Узбекистан" }; render(); return; }
     if (d.adm === "cancel-news") { S.newsEdit = null; render(); return; }
+    if (d.adm === "refresh") {
+      var before = S.news.filter(function (x) { return !yes(x.published); }).length;
+      loadAll().then(function () {
+        var now = S.news.filter(function (x) { return !yes(x.published); }).length;
+        toast(now > before ? "Новых черновиков: " + (now - before) : "Список обновлён, новых черновиков нет");
+      });
+      return;
+    }
     if (d.adm === "collect") {
       busy(true); toast("Собираю новости… это может занять до минуты");
       api("collect").then(function (r) {

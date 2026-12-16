@@ -458,3 +458,7 @@ body.admin-mode main { max-width: 1320px; }
 .adm-row-main .txt { display: flex; flex-direction: column; min-width: 0; flex: 1; gap: 2px; }
 .adm-row-main .txt span { font-size: .75rem; color: var(--muted); }
 .adm-brand .txt { display: flex; flex-direction: column; }
+
+.adm-refresh { display: inline-flex; align-items: center; gap: 6px; }
+.adm-refresh svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.adm-refresh:active svg { transform: rotate(180deg); transition: transform .3s; }
