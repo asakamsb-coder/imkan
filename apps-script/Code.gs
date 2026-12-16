@@ -18,7 +18,7 @@ var PUBLIC_SHEETS = {
   places:    ['id', 'category', 'featured', 'name', 'kind', 'address', 'hours', 'price', 'tags', 'phone', 'map', 'photo', 'published'],
   events:    ['id', 'date', 'title', 'place', 'time', 'price', 'published'],
   // Слайдер на главной: 5 главных тем. image — ссылка на фото 1920×1080, image_mobile — 1080×1350 (необязательно)
-  slides:    ['order', 'tag', 'title', 'text', 'image', 'image_mobile', 'link', 'button', 'published']
+  slides:    ['id', 'order', 'tag', 'title', 'text', 'title_qq', 'text_qq', 'title_uz', 'text_uz', 'image', 'image_mobile', 'link', 'button', 'start', 'end', 'published']
 };
 
 // Листы для входящих данных с сайта (их сайт НЕ читает).
@@ -65,6 +65,7 @@ function doGet(e) {
 function doPost(e) {
   try {
     var data = JSON.parse(e.postData.contents);
+    if (data.action) return json_(admin_(data));
     var cfg = INBOX[data.type];
     if (!cfg) return json_({ ok: false, error: 'unknown type' });
 
@@ -90,16 +91,27 @@ function doPost(e) {
 
 /** Создаёт недостающие листы с заголовками. Можно запускать повторно — существующие данные не трогает. */
 function setup() {
-  Object.keys(PUBLIC_SHEETS).forEach(function (name) { sheet_(name, PUBLIC_SHEETS[name]); });
+  Object.keys(PUBLIC_SHEETS).forEach(function (name) { ensureCols_(sheet_(name, PUBLIC_SHEETS[name]), PUBLIC_SHEETS[name]); });
   Object.keys(INBOX).forEach(function (k) { sheet_(INBOX[k].sheet, INBOX[k].cols); });
   var sl = SpreadsheetApp.getActive().getSheetByName('slides');
-  if (sl && sl.getLastRow() === 1) {
-    [[1, 'Льготы', 'Пенсии и пособия в 2027 году повысят не ниже инфляции', 'Что известно о повышении выплат.', '', '', '#news/n20261210-pens', 'Читать', 'да'],
-     [2, 'Здоровье', 'Медикам — помощь с ипотекой, сельским врачам — 50 млн сумов', 'Меры поддержки медиков с 2027 года.', '', '', '#news/n20261209-med', 'Читать', 'да'],
-     [3, 'Важно', 'В Нукусе снег и мороз до −11°', 'Утеплите трубы, будьте осторожны на дорогах.', '', '', '#news/n20261210-snow', 'Подробнее', 'да'],
-     [4, 'Экономика', 'Малый бизнес на три года освободят от проверок', 'Мораторий с 1 января 2027 года.', '', '', '#news/n20261209-check', 'Читать', 'да'],
-     [5, 'Каракалпакстан', 'Под Нукусом создадут дата-парк на 600 гектаров', 'Проекты на $3 млрд и новые рабочие места.', '', '', '#news/n20261203-data', 'Читать', 'да']
-    ].forEach(function (r) { sl.appendRow(r); });
+  if (sl) {
+    var sh = ensureCols_(sl, PUBLIC_SHEETS.slides);
+    if (sl.getLastRow() === 1) {
+      [{ order: 1, tag: 'Льготы', title: 'Пенсии и пособия в 2027 году повысят не ниже инфляции', text: 'Что известно о повышении выплат.', link: '#news/n20261210-pens', button: 'Читать' },
+       { order: 2, tag: 'Здоровье', title: 'Медикам — помощь с ипотекой, сельским врачам — 50 млн сумов', text: 'Меры поддержки медиков с 2027 года.', link: '#news/n20261209-med', button: 'Читать' },
+       { order: 3, tag: 'Важно', title: 'В Нукусе снег и мороз до −11°', text: 'Утеплите трубы, будьте осторожны на дорогах.', link: '#news/n20261210-snow', button: 'Подробнее' },
+       { order: 4, tag: 'Экономика', title: 'Малый бизнес на три года освободят от проверок', text: 'Мораторий с 1 января 2027 года.', link: '#news/n20261209-check', button: 'Читать' },
+       { order: 5, tag: 'Каракалпакстан', title: 'Под Нукусом создадут дата-парк на 600 гектаров', text: 'Проекты на $3 млрд и новые рабочие места.', link: '#news/n20261203-data', button: 'Читать' }
+      ].forEach(function (r, i) {
+        r.id = 's' + (i + 1); r.published = 'да';
+        sl.appendRow(sh.map(function (k) { return r[k] == null ? '' : r[k]; }));
+      });
+    } else {
+      // старые строки без id получают id
+      var idc = sh.indexOf('id') + 1, n = sl.getLastRow() - 1;
+      var ids = sl.getRange(2, idc, n, 1).getValues();
+      sl.getRange(2, idc, n, 1).setValues(ids.map(function (r, i) { return [r[0] || 's' + Utilities.getUuid().slice(0, 6)]; }));
+    }
   }
   var src = sheet_('sources', SOURCE_COLS);
   if (src.getLastRow() === 1) {
@@ -260,6 +272,8 @@ function onOpen() {
     .addItem('Собрать новости сейчас', 'collectNewsMenu_')
     .addItem('Загрузить стартовые новости с сайта', 'importStarterNews')
     .addItem('Обновить сайт (сбросить кэш)', 'clearCache')
+    .addSeparator()
+    .addItem('Задать пароль админ-панели', 'setAdminPassword')
     .addToUi();
 }
 function collectNewsMenu_() {
@@ -340,4 +354,141 @@ function rates_() {
   } catch (err) {
     return [];
   }
+}
+
+
+/* =====================================================================
+   АДМИН-ПАНЕЛЬ (страница сайта #admin)
+   Пароль задаётся в таблице: меню Imkon → «Задать пароль админ-панели».
+   Пароль и секретный ключ хранятся в свойствах скрипта, а не на сайте.
+   ===================================================================== */
+
+var ADMIN_EDITABLE = { slides: 1, news: 1 };                       // можно менять
+var ADMIN_READABLE = { slides: 1, news: 1, inbox_applications: 1, inbox_questions: 1, inbox_places: 1 };
+var TOKEN_HOURS = 12;
+
+function setAdminPassword() {
+  var ui = SpreadsheetApp.getUi();
+  var r = ui.prompt('Пароль админ-панели', 'Введите новый пароль (не короче 10 символов):', ui.ButtonSet.OK_CANCEL);
+  if (r.getSelectedButton() !== ui.Button.OK) return;
+  var p = r.getResponseText().trim();
+  if (p.length < 10) { ui.alert('Пароль слишком короткий: нужно не меньше 10 символов.'); return; }
+  var props = PropertiesService.getScriptProperties();
+  props.setProperty('ADMIN_PASSWORD_HASH', hash_(p));
+  props.setProperty('ADMIN_SECRET', Utilities.getUuid() + Utilities.getUuid()); // старые входы становятся недействительными
+  ui.alert('Пароль сохранён. Вход: адрес_сайта/#admin');
+}
+
+function admin_(d) {
+  var props = PropertiesService.getScriptProperties();
+  if (d.action === 'login') {
+    var cache = CacheService.getScriptCache();
+    var fails = Number(cache.get('adminFail') || 0);
+    if (fails >= 5) return { ok: false, error: 'locked' };
+    var h = props.getProperty('ADMIN_PASSWORD_HASH');
+    if (!h) return { ok: false, error: 'no_password' };
+    Utilities.sleep(400); // замедляет подбор пароля
+    if (hash_(String(d.password || '')) !== h) {
+      cache.put('adminFail', String(fails + 1), 900);
+      return { ok: false, error: 'wrong', left: Math.max(0, 4 - fails) };
+    }
+    cache.remove('adminFail');
+    var exp = Date.now() + TOKEN_HOURS * 3600 * 1000;
+    return { ok: true, token: exp + '.' + sign_(String(exp)) };
+  }
+
+  if (!checkToken_(d.token)) return { ok: false, error: 'auth' };
+
+  switch (d.action) {
+    case 'list': {
+      if (!ADMIN_READABLE[d.sheet]) return { ok: false, error: 'sheet' };
+      var sh = SpreadsheetApp.getActive().getSheetByName(d.sheet);
+      if (!sh || sh.getLastRow() < 2) return { ok: true, rows: [] };
+      if (PUBLIC_SHEETS[d.sheet]) ensureCols_(sh, PUBLIC_SHEETS[d.sheet]);
+      var values = sh.getDataRange().getValues();
+      var head = values.shift().map(String);
+      var tz = Session.getScriptTimeZone();
+      return { ok: true, rows: values.map(function (r, i) {
+        var o = { _row: i + 2 };
+        head.forEach(function (k, j) { var v = r[j]; o[k] = v instanceof Date ? Utilities.formatDate(v, tz, 'yyyy-MM-dd') : v; });
+        return o;
+      }) };
+    }
+    case 'save': {
+      if (!ADMIN_EDITABLE[d.sheet]) return { ok: false, error: 'sheet' };
+      var lock = LockService.getScriptLock(); lock.waitLock(10000);
+      try {
+        var sh2 = sheet_(d.sheet, PUBLIC_SHEETS[d.sheet]);
+        var head2 = ensureCols_(sh2, PUBLIC_SHEETS[d.sheet]);
+        var rec = d.data || {};
+        if (!rec.id) rec.id = (d.sheet === 'news' ? 'n' : 's') + Utilities.getUuid().slice(0, 8);
+        var row = head2.map(function (k) {
+          var v = rec[k] == null ? '' : String(rec[k]).slice(0, 3000);
+          return /^[=+\-@]/.test(v) ? "'" + v : v;
+        });
+        var rn = Number(d.row);
+        if (rn >= 2 && rn <= sh2.getLastRow()) sh2.getRange(rn, 1, 1, row.length).setValues([row]);
+        else { sh2.appendRow(row); rn = sh2.getLastRow(); }
+        clearCache();
+        return { ok: true, row: rn, id: rec.id };
+      } finally { lock.releaseLock(); }
+    }
+    case 'remove': {
+      if (!ADMIN_EDITABLE[d.sheet]) return { ok: false, error: 'sheet' };
+      var sh3 = SpreadsheetApp.getActive().getSheetByName(d.sheet);
+      var rn3 = Number(d.row);
+      if (!sh3 || rn3 < 2 || rn3 > sh3.getLastRow()) return { ok: false, error: 'row' };
+      // защита от удаления не той строки: id должен совпадать
+      var head3 = sh3.getRange(1, 1, 1, sh3.getLastColumn()).getValues()[0].map(String);
+      var idCol = head3.indexOf('id');
+      if (idCol >= 0 && d.id && String(sh3.getRange(rn3, idCol + 1).getValue()) !== String(d.id)) return { ok: false, error: 'changed' };
+      sh3.deleteRow(rn3);
+      clearCache();
+      return { ok: true };
+    }
+    case 'upload': {
+      var mime = String(d.mime || '');
+      if (!/^image\/(jpeg|png|webp)$/.test(mime)) return { ok: false, error: 'type' };
+      var bytes = Utilities.base64Decode(String(d.data || ''));
+      if (bytes.length > 6 * 1024 * 1024) return { ok: false, error: 'size' };
+      var folder = folder_('Imkon — фото сайта');
+      var file = folder.createFile(Utilities.newBlob(bytes, mime, String(d.name || 'photo').replace(/[^\w.\-]/g, '_')));
+      file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+      return { ok: true, url: 'https://lh3.googleusercontent.com/d/' + file.getId() };
+    }
+    case 'collect':
+      return { ok: true, result: collectNews() };
+    default:
+      return { ok: false, error: 'action' };
+  }
+}
+
+function hash_(s) {
+  var salt = PropertiesService.getScriptProperties().getProperty('ADMIN_SALT');
+  if (!salt) { salt = Utilities.getUuid(); PropertiesService.getScriptProperties().setProperty('ADMIN_SALT', salt); }
+  return Utilities.base64Encode(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, salt + s, Utilities.Charset.UTF_8));
+}
+function sign_(s) {
+  var secret = PropertiesService.getScriptProperties().getProperty('ADMIN_SECRET') || '';
+  return Utilities.base64EncodeWebSafe(Utilities.computeHmacSha256Signature(s, secret));
+}
+function checkToken_(t) {
+  if (!t || !PropertiesService.getScriptProperties().getProperty('ADMIN_SECRET')) return false;
+  var p = String(t).split('.');
+  return p.length === 2 && Number(p[0]) > Date.now() && sign_(p[0]) === p[1];
+}
+function ensureCols_(sh, cols) {
+  var head = sh.getLastColumn() ? sh.getRange(1, 1, 1, sh.getLastColumn()).getValues()[0].map(String) : [];
+  while (head.length && !head[head.length - 1]) head.pop();   // убрать пустые хвостовые колонки
+  cols.forEach(function (c) {
+    if (head.indexOf(c) < 0) {
+      head.push(c);
+      sh.getRange(1, head.length).setValue(c).setFontWeight('bold').setBackground('#dcf0f1');
+    }
+  });
+  return head;
+}
+function folder_(name) {
+  var it = DriveApp.getFoldersByName(name);
+  return it.hasNext() ? it.next() : DriveApp.createFolder(name);
 }

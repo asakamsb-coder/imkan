@@ -112,7 +112,14 @@
     return Promise.all([load("news"), load("questions"), load("slides").catch(function () { return []; })]).then(function (r) {
       var news = r[0].slice().sort(function (a, b) { return String(b.date).localeCompare(String(a.date)); }).slice(0, 3);
       var q = r[1][0];
-      var slides = r[2].slice().sort(function (a, b) { return (Number(a.order) || 99) - (Number(b.order) || 99); }).slice(0, 5);
+      var today = new Date().toLocaleDateString("sv-SE", { timeZone: "Asia/Tashkent" });
+      var lang = (function () { try { return localStorage.getItem("imkon:lang") || "ru"; } catch (e) { return "ru"; } })();
+      var slides = r[2].filter(function (s) {
+        return (!s.start || String(s.start).slice(0, 10) <= today) && (!s.end || String(s.end).slice(0, 10) >= today);
+      }).sort(function (a, b) { return (Number(a.order) || 99) - (Number(b.order) || 99); }).slice(0, 5).map(function (s) {
+        if (lang === "ru") return s;
+        return Object.assign({}, s, { title: s["title_" + lang] || s.title, text: s["text_" + lang] || s.text });
+      });
       var tiles = [
         ["#news", "news", "primary", "Новости"], ["#health", "healthPlus", "red", "Здоровье"],
         ["#health/benefits", "ben", "ochre", "Льготы"], ["#learn", "learn", "terra", "Обучение"],
@@ -744,8 +751,23 @@
   };
   var navGroup = { community: "learn", "add-place": "leisure", apply: "home" };
 
+  /* ---------- Админ-панель (#admin): скрипт грузится только по этому адресу ---------- */
+  function renderAdmin() {
+    document.body.classList.add("admin-mode");
+    clearInterval(slider.timer);
+    var go = function () { window.ImkonAdmin.mount(app); window.scrollTo(0, 0); };
+    if (window.ImkonAdmin) return go();
+    app.innerHTML = '<div class="loader">Загрузка…</div>';
+    var s = document.createElement("script");
+    s.src = "admin.js?v=1"; s.onload = go;
+    s.onerror = function () { app.innerHTML = '<div class="empty">Не удалось загрузить админ-панель.</div>'; };
+    document.head.appendChild(s);
+  }
+
   function render() {
     var r = parse();
+    if (r.name === "admin") return renderAdmin();
+    document.body.classList.remove("admin-mode");
     var fn = routes[r.name];
     if (!fn) { r = { name: "home" }; fn = viewHome; }
     var active = navGroup[r.name] || r.name;

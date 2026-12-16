@@ -1,0 +1,379 @@
+/* Imkon — админ-панель. Открывается по адресу сайта с #admin и нигде не показывается посетителям.
+   Пароль проверяет Apps Script; на сайте он не хранится. */
+(function () {
+  "use strict";
+  var CFG = window.IMKON_CONFIG || {};
+  var root;                                   // контейнер страницы
+  var S = { tab: "slides", slides: [], news: [], apps: [], sel: null, lang: "ru", newsFilter: "draft", busy: false };
+
+  /* ---------- утилиты ---------- */
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  function token() { try { return sessionStorage.getItem("imkon:admin") || ""; } catch (e) { return ""; } }
+  function setToken(t) { try { t ? sessionStorage.setItem("imkon:admin", t) : sessionStorage.removeItem("imkon:admin"); } catch (e) {} }
+  function tokenAlive() { var t = token().split("."); return t.length === 2 && Number(t[0]) > Date.now(); }
+  function toast(m) { var t = document.getElementById("toast"); t.textContent = m; t.classList.add("show"); clearTimeout(toast._t); toast._t = setTimeout(function () { t.classList.remove("show"); }, 3200); }
+  function yes(v) { return v === true || /^(да|yes|true|1)$/i.test(String(v || "").trim()); }
+  function today() { return new Date().toLocaleDateString("sv-SE", { timeZone: "Asia/Tashkent" }); }
+  function fmtD(iso) { if (!iso) return ""; var d = new Date(String(iso).slice(0, 10) + "T12:00:00"); return isNaN(d) ? esc(iso) : d.toLocaleDateString("ru-RU", { day: "numeric", month: "short" }); }
+
+  function api(action, payload) {
+    if (!CFG.API_URL) return Promise.reject(new Error("API_URL не задан в config.js"));
+    var body = Object.assign({ action: action, token: token() }, payload || {});
+    return fetch(CFG.API_URL, { method: "POST", body: JSON.stringify(body) })   // text/plain — без лишних CORS-запросов
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        if (!d.ok && d.error === "auth") { setToken(""); render(); throw new Error("Сессия истекла, войдите снова"); }
+        if (!d.ok) throw new Error(errText(d));
+        return d;
+      });
+  }
+  function errText(d) {
+    return { locked: "Слишком много попыток. Вход заблокирован на 15 минут.", no_password: "Пароль ещё не задан. В таблице: меню Imkon → «Задать пароль админ-панели».",
+      wrong: "Неверный пароль" + (d.left != null ? ". Осталось попыток: " + d.left : ""), type: "Нужен файл JPG, PNG или WebP", size: "Фото слишком большое",
+      changed: "Строка изменилась в таблице. Обновите список.", sheet: "Нет доступа к этому листу" }[d.error] || ("Ошибка: " + (d.error || "неизвестная"));
+  }
+  function busy(on) { S.busy = on; root.classList.toggle("adm-busy", on); }
+
+  /* ---------- вход ---------- */
+  function loginView() {
+    return '<div class="adm-login"><form class="card adm-login-card" data-adm="login">' +
+      '<div class="item"><img src="assets/logo.svg" width="36" height="36" alt="" /><b style="font-size:1.1rem">Imkon · Админ</b></div>' +
+      '<div class="notice teal small">Страница скрыта: её нет в меню сайта, она открывается только по прямому адресу.</div>' +
+      "<h1 style='font-size:1.5rem;margin:0'>Вход для администратора</h1>" +
+      '<div class="field"><label for="adm-pass">Пароль</label><input id="adm-pass" name="password" type="password" autocomplete="current-password" required /></div>' +
+      '<button class="btn btn-primary btn-block">Войти</button>' +
+      '<p class="small muted" style="margin:0">После 5 неверных попыток вход блокируется на 15 минут.</p>' +
+      (!CFG.API_URL ? '<div class="notice small">API_URL не задан в config.js — админ-панель не сможет работать.</div>' : "") +
+    "</form></div>";
+  }
+
+  /* ---------- оболочка ---------- */
+  var TABS = [["slides", "Слайды"], ["news", "Новости"], ["apps", "Заявки"]];
+  function shell(inner) {
+    var drafts = S.news.filter(function (n) { return !yes(n.published); }).length;
+    return '<div class="adm">' +
+      '<aside class="adm-side"><div class="item adm-brand"><img src="assets/logo.svg" width="34" height="34" alt="" /><span class="txt"><b>Imkon</b><span>Админ-панель</span></span></div>' +
+      '<nav class="adm-nav">' + TABS.map(function (t) {
+        var badge = t[0] === "news" && drafts ? '<span class="adm-badge">' + drafts + "</span>" : t[0] === "apps" && S.apps.length ? '<span class="adm-badge">' + S.apps.length + "</span>" : "";
+        return '<button class="' + (S.tab === t[0] ? "active" : "") + '" data-adm-tab="' + t[0] + '">' + t[1] + badge + "</button>";
+      }).join("") + "</nav>" +
+      '<div class="adm-side-foot"><a href="#home" target="_blank" rel="noopener">Открыть сайт ↗</a><button class="adm-link danger" data-adm="logout">Выйти</button></div></aside>' +
+      '<section class="adm-main">' + inner + "</section></div>";
+  }
+
+  /* ---------- слайды ---------- */
+  var LANGS = [["ru", "RU · Русский"], ["qq", "QQ · Qaraqalpaqsha"], ["uz", "UZ · Oʻzbekcha"]];
+  function sortSlides() { S.slides.sort(function (a, b) { return (Number(a.order) || 99) - (Number(b.order) || 99); }); }
+  function slideState(s) {
+    if (!yes(s.published)) return ["Скрыт", "off"];
+    var t = today();
+    if (s.start && String(s.start) > t) return ["С " + fmtD(s.start), "wait"];
+    if (s.end && String(s.end) < t) return ["Завершён", "off"];
+    return ["На сайте", "on"];
+  }
+  function thumb(s) {
+    var img = s.image && /^(https?:\/\/|assets\/)/.test(s.image) ? s.image : "";
+    return '<span class="adm-thumb">' + (img ? '<img src="' + esc(img) + '" alt="" loading="lazy" />' : "") + "</span>";
+  }
+  function slidesView() {
+    sortSlides();
+    var cur = S.sel != null ? S.slides[S.sel] : null;
+    var live = S.slides.filter(function (s) { return slideState(s)[1] === "on"; }).length;
+    return '<div class="adm-head"><div><h1>Слайды на главной</h1><p class="muted small">На сайте показываются первые 5 активных по порядку. Сейчас активных: ' + live + ".</p></div>" +
+      '<button class="btn btn-soft" data-adm="add-slide">+ Добавить слайд</button></div>' +
+      '<div class="adm-split">' +
+        '<div class="card adm-list">' + (S.slides.length ? S.slides.map(function (s, i) {
+          var st = slideState(s);
+          return '<div class="adm-row' + (i === S.sel ? " sel" : "") + '">' +
+            '<button class="adm-row-main" data-adm-sel="' + i + '"><span class="adm-n">' + (i + 1) + "</span>" + thumb(s) +
+            '<span class="txt"><b>' + esc(s.title || "Без заголовка") + '</b><span>' + esc(s.tag || "") + (s.end ? " · до " + fmtD(s.end) : "") + "</span></span>" +
+            '<span class="adm-state ' + st[1] + '">' + st[0] + "</span></button>" +
+            '<span class="adm-order"><button aria-label="Выше" data-adm-move="' + i + ':-1"' + (i ? "" : " disabled") + '>▲</button><button aria-label="Ниже" data-adm-move="' + i + ':1"' + (i < S.slides.length - 1 ? "" : " disabled") + ">▼</button></span></div>";
+        }).join("") : '<p class="muted">Слайдов пока нет.</p>') + "</div>" +
+        '<div class="card adm-edit">' + (cur ? slideForm(cur) : '<p class="muted">Выберите слайд слева или добавьте новый.</p>') + "</div>" +
+      "</div>";
+  }
+  function linkOptions(cur) {
+    var sections = [["#news", "Раздел: Новости"], ["#health", "Раздел: Здоровье"], ["#health/benefits", "Раздел: Льготы"], ["#learn", "Раздел: Обучение"],
+      ["#credits", "Раздел: Кредиты"], ["#leisure", "Раздел: Отдых"], ["#info", "Раздел: Полезное"], ["#apply", "Форма консультации"]];
+    var news = S.news.filter(function (n) { return yes(n.published); }).slice().sort(function (a, b) { return String(b.date).localeCompare(String(a.date)); }).slice(0, 40)
+      .map(function (n) { return ["#news/" + n.id, "Новость: " + String(n.title).slice(0, 70)]; });
+    var all = sections.concat(news);
+    var known = all.some(function (o) { return o[0] === cur; });
+    return all.map(function (o) { return '<option value="' + esc(o[0]) + '"' + (o[0] === cur ? " selected" : "") + ">" + esc(o[1]) + "</option>"; }).join("") +
+      '<option value="__custom"' + (!known && cur ? " selected" : "") + ">Своя ссылка https://…</option>";
+  }
+  function slideForm(s) {
+    var L = S.lang, sfx = L === "ru" ? "" : "_" + L;
+    var isCustom = s.link && !/^#/.test(s.link);
+    return '<form data-adm="save-slide" class="stack">' +
+      '<div class="adm-edit-head"><b>Слайд ' + (S.sel + 1) + '</b><label class="checkbox" style="margin:0"><input type="checkbox" name="published"' + (yes(s.published) ? " checked" : "") + " /> Показывать на сайте</label></div>" +
+      '<div class="adm-photos">' +
+        photoBox("image", "Фото для компьютера · 1920×1080", s.image, "wide") +
+        photoBox("image_mobile", "Для телефона · 1080×1350 (необязательно)", s.image_mobile, "tall") +
+      "</div>" +
+      '<div class="chips" style="margin:0">' + LANGS.map(function (l) {
+        var filled = l[0] === "ru" || s["title_" + l[0]];
+        return '<button type="button" class="chip' + (L === l[0] ? " active" : "") + '" data-adm-lang="' + l[0] + '">' + l[1] + (filled ? "" : " ·  пусто") + "</button>";
+      }).join("") + "</div>" +
+      (L !== "ru" ? '<p class="small muted" style="margin:0">Если поле на этом языке пустое, на сайте покажется русский текст.</p>' : "") +
+      '<div class="field" style="margin:0"><label>Заголовок (' + L.toUpperCase() + ')</label><input name="title' + sfx + '" value="' + esc(s["title" + sfx]) + '" maxlength="120"' + (L === "ru" ? " required" : "") + " /></div>" +
+      '<div class="field" style="margin:0"><label>Короткий текст (' + L.toUpperCase() + ')</label><input name="text' + sfx + '" value="' + esc(s["text" + sfx]) + '" maxlength="180" /></div>' +
+      '<div class="row"><div class="field" style="margin:0"><label>Метка темы</label><input name="tag" value="' + esc(s.tag) + '" maxlength="30" placeholder="Здоровье, Льготы, Важно…" /></div>' +
+      '<div class="field" style="margin:0"><label>Текст кнопки</label><input name="button" value="' + esc(s.button || "Читать") + '" maxlength="24" /></div></div>' +
+      '<div class="field" style="margin:0"><label>Куда ведёт кнопка</label><select name="linkSel" data-adm-linksel>' + linkOptions(s.link) + "</select>" +
+        '<input name="linkCustom" placeholder="https://…" value="' + (isCustom ? esc(s.link) : "") + '" style="margin-top:8px' + (isCustom ? "" : ";display:none") + '" /></div>' +
+      '<div class="row"><div class="field" style="margin:0"><label>Показывать с</label><input type="date" name="start" value="' + esc(String(s.start || "").slice(0, 10)) + '" /></div>' +
+      '<div class="field" style="margin:0"><label>Показывать по (необязательно)</label><input type="date" name="end" value="' + esc(String(s.end || "").slice(0, 10)) + '" /></div></div>' +
+      '<div class="adm-actions"><button class="btn btn-primary">Сохранить</button><button type="button" class="btn adm-del" data-adm="del-slide">Удалить слайд</button></div>' +
+    "</form>";
+  }
+  function photoBox(field, label, url, kind) {
+    var ok = url && /^(https?:\/\/|assets\/)/.test(url);
+    return '<div class="adm-photo ' + kind + '"><span class="small" style="font-weight:700">' + label + "</span>" +
+      '<div class="adm-photo-prev">' + (ok ? '<img src="' + esc(url) + '" alt="" />' : '<span class="small muted">Фото не выбрано — будет рисунок по теме</span>') + "</div>" +
+      '<div class="btn-row">' +
+        '<label class="btn btn-soft adm-file">Выбрать фото<input type="file" accept="image/jpeg,image/png,image/webp" data-adm-upload="' + field + '" /></label>' +
+        '<label class="btn btn-soft adm-file adm-cam">Сделать фото<input type="file" accept="image/*" capture="environment" data-adm-upload="' + field + '" /></label>' +
+        (url ? '<button type="button" class="btn adm-link" data-adm-clear="' + field + '">Убрать</button>' : "") +
+      "</div></div>";
+  }
+  // Читает поля формы в текущий слайд, чтобы смена языка и загрузка фото не теряли введённое
+  function syncForm() {
+    var f = root.querySelector('form[data-adm="save-slide"]');
+    if (!f || S.sel == null) return;
+    var s = S.slides[S.sel];
+    ["title", "text", "title_qq", "text_qq", "title_uz", "text_uz", "tag", "button", "start", "end"].forEach(function (k) { if (f.elements[k]) s[k] = f.elements[k].value.trim(); });
+    s.published = f.elements.published.checked ? "да" : "";
+    var sel = f.elements.linkSel.value;
+    s.link = sel === "__custom" ? f.elements.linkCustom.value.trim() : sel;
+  }
+
+  /* сжатие фото в браузере: длинная сторона до maxW, JPEG 82% */
+  function resize(file, maxW, maxH) {
+    return new Promise(function (ok, fail) {
+      var img = new Image(), url = URL.createObjectURL(file);
+      img.onload = function () {
+        var k = Math.min(1, maxW / img.width, maxH / img.height);
+        var c = document.createElement("canvas");
+        c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+        c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+        URL.revokeObjectURL(url);
+        ok(c.toDataURL("image/jpeg", 0.82).split(",")[1]);
+      };
+      img.onerror = function () { fail(new Error("Не удалось прочитать фото")); };
+      img.src = url;
+    });
+  }
+
+  /* ---------- новости ---------- */
+  var CATS = ["Здоровье", "Экономика", "Махалля", "Обучение", "Льготы", "Работа", "Коммунальные", "Безопасность", "Транспорт", "Культура", "Платформа"];
+  function newsView() {
+    var list = S.news.slice().sort(function (a, b) { return String(b.date).localeCompare(String(a.date)); });
+    var drafts = list.filter(function (n) { return !yes(n.published); });
+    var pub = list.filter(function (n) { return yes(n.published); });
+    var shown = S.newsFilter === "draft" ? drafts : pub;
+    return '<div class="adm-head"><div><h1>Новости</h1><p class="muted small">Черновики собираются автоматически каждый понедельник. Проверьте и опубликуйте нужные.</p></div>' +
+      '<div class="btn-row" style="flex:none"><button class="btn btn-soft" data-adm="collect">Собрать новости сейчас</button><button class="btn btn-primary" data-adm="add-news">+ Новость</button></div></div>' +
+      '<div class="chips"><button class="chip' + (S.newsFilter === "draft" ? " active" : "") + '" data-adm-nf="draft">Черновики (' + drafts.length + ')</button>' +
+      '<button class="chip' + (S.newsFilter === "pub" ? " active" : "") + '" data-adm-nf="pub">Опубликованные (' + pub.length + ")</button></div>" +
+      (S.newsEdit ? newsForm(S.newsEdit) : "") +
+      (shown.length ? '<div class="stack">' + shown.map(function (n) {
+        return '<div class="card adm-news"><div class="news-row-meta"><span class="tag">' + esc(n.category || "—") + '</span><span class="small muted">' + esc(n.district || "") + " · " + fmtD(n.date) + (n.source ? " · " + esc(n.source) : "") + "</span>" +
+            (yes(n.digest) ? '<span class="tag ochre">Дайджест</span>' : "") + (yes(n.pinned) ? '<span class="tag red">Важно</span>' : "") + "</div>" +
+          "<b>" + esc(n.title) + "</b>" + (n.summary ? '<span class="small muted">' + esc(String(n.summary).slice(0, 220)) + "</span>" : "") +
+          (n.link ? '<a class="small" href="' + esc(n.link) + '" target="_blank" rel="noopener">Открыть источник ↗</a>' : "") +
+          '<div class="btn-row adm-news-btns">' +
+            (yes(n.published) ? '<button class="btn btn-soft" data-adm-news="' + n._row + ':unpub">Снять с сайта</button>' : '<button class="btn btn-primary" data-adm-news="' + n._row + ':pub">Опубликовать</button>') +
+            '<button class="btn btn-soft" data-adm-news="' + n._row + ':digest">' + (yes(n.digest) ? "Убрать из дайджеста" : "В дайджест") + "</button>" +
+            '<button class="btn btn-soft" data-adm-news="' + n._row + ':pin">' + (yes(n.pinned) ? "Открепить" : "Закрепить «Важно»") + "</button>" +
+            '<button class="btn btn-soft" data-adm-news="' + n._row + ':edit">Изменить</button>' +
+            '<button class="btn adm-del" data-adm-news="' + n._row + ':del">Удалить</button>' +
+          "</div></div>";
+      }).join("") + "</div>" : '<p class="muted">' + (S.newsFilter === "draft" ? "Черновиков нет. Нажмите «Собрать новости сейчас» или дождитесь понедельника." : "Опубликованных новостей нет.") + "</p>");
+  }
+  function newsForm(n) {
+    return '<form class="card stack adm-newsform" data-adm="save-news"><b>' + (n._row ? "Изменить новость" : "Новая новость") + "</b>" +
+      '<div class="field" style="margin:0"><label>Заголовок</label><input name="title" required maxlength="200" value="' + esc(n.title) + '" /></div>' +
+      '<div class="field" style="margin:0"><label>Кратко (1–2 предложения своими словами)</label><textarea name="summary" rows="2" maxlength="300">' + esc(n.summary) + "</textarea></div>" +
+      '<div class="field" style="margin:0"><label>Текст (необязательно)</label><textarea name="body" rows="4" maxlength="3000">' + esc(n.body) + "</textarea></div>" +
+      '<div class="row"><div class="field" style="margin:0"><label>Рубрика</label><select name="category">' + CATS.map(function (c) { return "<option" + (c === n.category ? " selected" : "") + ">" + c + "</option>"; }).join("") + "</select></div>" +
+      '<div class="field" style="margin:0"><label>География</label><input name="district" value="' + esc(n.district || "Весь Узбекистан") + '" list="adm-districts" /></div></div>' +
+      '<datalist id="adm-districts"><option>Весь Узбекистан</option><option>Каракалпакстан</option><option>г. Нукус</option></datalist>' +
+      '<div class="row"><div class="field" style="margin:0"><label>Источник</label><input name="source" value="' + esc(n.source) + '" placeholder="Минздрав, Kun.uz…" /></div>' +
+      '<div class="field" style="margin:0"><label>Ссылка на источник</label><input name="link" type="url" value="' + esc(n.link) + '" placeholder="https://…" /></div></div>' +
+      '<div class="row"><div class="field" style="margin:0"><label>Дата</label><input type="date" name="date" value="' + esc(String(n.date || today()).slice(0, 10)) + '" /></div>' +
+      '<div class="field" style="margin:0"><label>Фото (ссылка, необязательно)</label><input name="image" value="' + esc(n.image) + '" placeholder="https://…" /></div></div>' +
+      '<div class="adm-actions"><button class="btn btn-primary">Сохранить</button><button type="button" class="btn btn-soft" data-adm="cancel-news">Отмена</button></div></form>';
+  }
+
+  /* ---------- заявки ---------- */
+  function appsView() {
+    var list = S.apps.slice().reverse();
+    return '<div class="adm-head"><div><h1>Заявки на консультацию</h1><p class="muted small">Новые сверху. Полный список — в таблице, лист inbox_applications.</p></div></div>' +
+      (list.length ? '<div class="stack">' + list.slice(0, 100).map(function (a) {
+        return '<div class="card adm-news"><div class="news-row-meta"><b>' + esc(a.name) + "</b>" +
+          (a.phone ? '<a class="tag" href="tel:' + esc(String(a.phone).replace(/[^\d+]/g, "")) + '">' + esc(a.phone) + "</a>" : "") +
+          '<span class="small muted">' + esc(a.district || "") + " · " + esc(String(a.sent_at || "").slice(0, 16).replace("T", " ")) + "</span></div>" +
+          (a.topic ? "<span><b>Тема:</b> " + esc(a.topic) + "</span>" : "") + (a.message ? '<span class="small muted">' + esc(a.message) + "</span>" : "") + "</div>";
+      }).join("") + "</div>" : '<p class="muted">Заявок пока нет.</p>');
+  }
+
+  /* ---------- отрисовка и загрузка ---------- */
+  function render() {
+    if (!root) return;
+    if (!tokenAlive()) { root.innerHTML = loginView(); return; }
+    var inner = S.tab === "news" ? newsView() : S.tab === "apps" ? appsView() : slidesView();
+    root.innerHTML = shell(inner);
+  }
+  function loadAll() {
+    busy(true);
+    return Promise.all([api("list", { sheet: "slides" }), api("list", { sheet: "news" }), api("list", { sheet: "inbox_applications" })])
+      .then(function (r) { S.slides = r[0].rows; S.news = r[1].rows; S.apps = r[2].rows; if (S.sel != null && S.sel >= S.slides.length) S.sel = null; })
+      .catch(function (e) { toast(e.message); })
+      .then(function () { busy(false); render(); });
+  }
+
+  /* ---------- события ---------- */
+  function onClick(e) {
+    var t = e.target.closest("button, [data-adm-sel]");
+    if (!t || !root.contains(t) || S.busy) return;
+    var d = t.dataset;
+    if (d.admTab) { S.tab = d.admTab; S.newsEdit = null; render(); return; }
+    if (d.adm === "logout") { setToken(""); S = Object.assign(S, { slides: [], news: [], apps: [], sel: null }); render(); return; }
+    if (d.admSel != null) {
+      syncForm(); S.sel = Number(d.admSel); S.lang = "ru"; render();
+      if (window.innerWidth <= 900) { var ed = root.querySelector(".adm-edit"); if (ed) ed.scrollIntoView({ behavior: "smooth" }); }
+      return;
+    }
+    if (d.admLang) { syncForm(); S.lang = d.admLang; render(); return; }
+    if (d.admClear) { syncForm(); S.slides[S.sel][d.admClear] = ""; render(); return; }
+    if (d.adm === "add-slide") {
+      syncForm();
+      var max = S.slides.reduce(function (m, s) { return Math.max(m, Number(s.order) || 0); }, 0);
+      S.slides.push({ order: max + 1, tag: "", title: "", text: "", button: "Читать", link: "#news", published: "" });
+      S.sel = S.slides.length - 1; S.lang = "ru"; render(); return;
+    }
+    if (d.admMove) {
+      var p = d.admMove.split(":"), i = Number(p[0]), j = i + Number(p[1]);
+      var a = S.slides[i], b = S.slides[j];
+      var oa = a.order, ob = b.order;
+      a.order = ob || j + 1; b.order = oa || i + 1;
+      if (a.order === b.order) { a.order = j + 1; b.order = i + 1; }
+      busy(true);
+      Promise.all([a._row ? api("save", { sheet: "slides", row: a._row, data: a }) : null, b._row ? api("save", { sheet: "slides", row: b._row, data: b }) : null])
+        .then(function () { toast("Порядок сохранён"); if (S.sel === i) S.sel = j; else if (S.sel === j) S.sel = i; })
+        .catch(function (er) { toast(er.message); }).then(function () { busy(false); render(); });
+      return;
+    }
+    if (d.adm === "del-slide") {
+      var s = S.slides[S.sel];
+      if (!confirm("Удалить слайд «" + (s.title || "без заголовка") + "»? Это нельзя отменить.")) return;
+      if (!s._row) { S.slides.splice(S.sel, 1); S.sel = null; render(); return; }
+      busy(true);
+      api("remove", { sheet: "slides", row: s._row, id: s.id }).then(function () { toast("Слайд удалён"); S.sel = null; return loadAll(); })
+        .catch(function (er) { toast(er.message); busy(false); });
+      return;
+    }
+    if (d.admNf) { S.newsFilter = d.admNf; render(); return; }
+    if (d.adm === "add-news") { S.newsEdit = { date: today(), district: "Весь Узбекистан" }; render(); return; }
+    if (d.adm === "cancel-news") { S.newsEdit = null; render(); return; }
+    if (d.adm === "collect") {
+      busy(true); toast("Собираю новости… это может занять до минуты");
+      api("collect").then(function (r) {
+        toast("Добавлено черновиков: " + r.result.added + (r.result.errors.length ? ". Не открылись источники: " + r.result.errors.length : ""));
+        S.newsFilter = "draft"; return loadAll();
+      }).catch(function (er) { toast(er.message); busy(false); });
+      return;
+    }
+    if (d.admNews) {
+      var q = d.admNews.split(":"), row = Number(q[0]), act = q[1];
+      var n = S.news.find(function (x) { return x._row === row; });
+      if (!n) return;
+      if (act === "edit") { S.newsEdit = Object.assign({}, n); render(); window.scrollTo(0, 0); return; }
+      if (act === "del") {
+        if (!confirm("Удалить новость «" + String(n.title).slice(0, 60) + "»?")) return;
+        busy(true);
+        api("remove", { sheet: "news", row: row, id: n.id }).then(function () { toast("Удалено"); return loadAll(); }).catch(function (er) { toast(er.message); busy(false); });
+        return;
+      }
+      var upd = Object.assign({}, n);
+      if (act === "pub") upd.published = "да";
+      if (act === "unpub") upd.published = "";
+      if (act === "digest") upd.digest = yes(n.digest) ? "" : "да";
+      if (act === "pin") upd.pinned = yes(n.pinned) ? "" : "да";
+      busy(true);
+      api("save", { sheet: "news", row: row, data: upd }).then(function () { Object.assign(n, upd); toast("Сохранено. На сайте — в течение минуты"); })
+        .catch(function (er) { toast(er.message); }).then(function () { busy(false); render(); });
+    }
+  }
+
+  function onChange(e) {
+    var t = e.target;
+    if (!root.contains(t)) return;
+    if (t.dataset.admLinksel !== undefined) {
+      var c = t.form.elements.linkCustom;
+      c.style.display = t.value === "__custom" ? "" : "none";
+      if (t.value === "__custom") c.focus();
+    }
+    if (t.dataset.admUpload) {
+      var file = t.files && t.files[0];
+      if (!file) return;
+      var field = t.dataset.admUpload;
+      syncForm(); busy(true); toast("Сжимаю и загружаю фото…");
+      var wide = field === "image";
+      resize(file, wide ? 1920 : 1080, wide ? 1920 : 1350)
+        .then(function (b64) { return api("upload", { name: (wide ? "slide-" : "slide-m-") + Date.now() + ".jpg", mime: "image/jpeg", data: b64 }); })
+        .then(function (r) { S.slides[S.sel][field] = r.url; toast("Фото загружено. Нажмите «Сохранить»"); })
+        .catch(function (er) { toast(er.message); })
+        .then(function () { busy(false); render(); });
+    }
+  }
+
+  function onSubmit(e) {
+    var f = e.target;
+    if (!root.contains(f) || !f.dataset.adm) return;
+    e.preventDefault();
+    if (S.busy) return;
+    if (f.dataset.adm === "login") {
+      busy(true);
+      api("login", { password: f.elements.password.value }).then(function (r) { setToken(r.token); f.reset(); return loadAll(); })
+        .catch(function (er) { toast(er.message); busy(false); });
+      return;
+    }
+    if (f.dataset.adm === "save-slide") {
+      syncForm();
+      var s = S.slides[S.sel];
+      if (s.link && !/^(#|https?:\/\/)/.test(s.link)) { toast("Ссылка должна начинаться с https://"); return; }
+      if (s.start && s.end && s.end < s.start) { toast("Дата «по» раньше даты «с»"); return; }
+      var data = Object.assign({}, s); delete data._row;
+      busy(true);
+      api("save", { sheet: "slides", row: s._row, data: data }).then(function (r) { s._row = r.row; s.id = r.id; toast("Сохранено. На сайте — в течение минуты"); return loadAll(); })
+        .catch(function (er) { toast(er.message); busy(false); });
+      return;
+    }
+    if (f.dataset.adm === "save-news") {
+      var n = Object.assign({}, S.newsEdit);
+      ["title", "summary", "body", "category", "district", "source", "link", "date", "image"].forEach(function (k) { n[k] = f.elements[k].value.trim(); });
+      if (n.link && !/^https?:\/\//.test(n.link)) { toast("Ссылка должна начинаться с https://"); return; }
+      var row = n._row; delete n._row;
+      busy(true);
+      api("save", { sheet: "news", row: row, data: n }).then(function () { toast(row ? "Новость сохранена" : "Новость добавлена как черновик"); S.newsEdit = null; return loadAll(); })
+        .catch(function (er) { toast(er.message); busy(false); });
+    }
+  }
+
+  window.ImkonAdmin = {
+    mount: function (el) {
+      root = el;
+      if (!root._admBound) {
+        root.addEventListener("click", onClick);
+        root.addEventListener("change", onChange);
+        root.addEventListener("submit", onSubmit);
+        root._admBound = true;
+      }
+      render();
+      if (tokenAlive()) loadAll();
+    }
+  };
+})();
