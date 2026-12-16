@@ -18,7 +18,7 @@
   function fmtDate(iso) {
     var d = new Date(iso);
     if (isNaN(d)) return esc(iso);
-    return d.toLocaleDateString("ru-RU", { day: "numeric", month: "long" });
+    return dayMonth(d);
   }
   function safeUrl(u) {
     u = String(u || "").trim();
@@ -31,7 +31,7 @@
   function tel(num) { return "tel:" + String(num).replace(/[^\d+]/g, ""); }
   function toast(msg) {
     var t = document.getElementById("toast");
-    t.textContent = msg; t.classList.add("show");
+    t.textContent = trOr(msg); t.classList.add("show");
     clearTimeout(toast._t); toast._t = setTimeout(function () { t.classList.remove("show"); }, 3200);
   }
   function store(key, val) {
@@ -83,7 +83,7 @@
   var LANG = (function () { try { var v = localStorage.getItem("imkon:lang"); return LANGS.indexOf(v) >= 0 ? v : "ru"; } catch (e) { return "ru"; } })();
   var DICT = {
     home: ["Главная", "Bas bet", "Bosh sahifa"], news: ["Новости", "Jańalıqlar", "Yangiliklar"],
-    health: ["Здоровье", "Den sawlıq", "Sog‘liq"], learn: ["Обучение", "Oqıw", "Ta’lim"],
+    health: ["Здоровье", "Densawlıq", "Sog‘liq"], learn: ["Обучение", "Oqıw", "Ta’lim"],
     credits: ["Кредиты", "Kreditler", "Kreditlar"], leisure: ["Отдых", "Dem alıw", "Dam olish"],
     info: ["Полезное", "Paydalı", "Foydali"], cta: ["Консультация", "Konsultaciya", "Maslahat"],
     region: ["Каракалпакстан", "Qaraqalpaqstan", "Qoraqalpog‘iston"],
@@ -125,12 +125,12 @@
     return "uz";
   }
   function newsLang(n) { var l = String(n.lang || "").trim().toLowerCase(); return LANGS.indexOf(l) >= 0 ? l : detectLang(n.title + " " + (n.summary || "")); }
-  function byLang(list) {
-    if (LANG === "ru") return list.filter(function (n) { return newsLang(n) === "ru"; });
-    return list.filter(function (n) { var l = newsLang(n); return l === LANG || l === "ru"; });  // нет перевода — показываем русскую
-  }
+  // Строго: на каждой версии сайта — только новости на её языке
+  function byLang(list) { return list.filter(function (n) { return newsLang(n) === LANG; }); }
   function applyLang() {
     document.documentElement.lang = LANG === "qq" ? "kaa" : LANG;
+    if (!applyLang.title) applyLang.title = document.title;
+    document.title = trOr(applyLang.title);
     document.querySelectorAll("[data-t]").forEach(function (el) { el.textContent = T(el.getAttribute("data-t")); });
     document.querySelectorAll("[data-lang]").forEach(function (b) {
       var on = b.getAttribute("data-lang") === LANG;
@@ -143,6 +143,91 @@
     try { localStorage.setItem("imkon:lang", l); } catch (e) {}
     applyLang(); render();
   }
+
+  /* ---------- Переводчик: словарь i18n.js + шаблоны для текстов с числами и датами ---------- */
+  var TR = window.IMKON_TR || {};
+  var LI = { qq: 0, uz: 1 };
+  var CYR = /[А-Яа-яЁё]/;
+  var MONTHS = {
+    ru: ["января", "февраля", "марта", "апреля", "мая", "июня", "июля", "августа", "сентября", "октября", "ноября", "декабря"],
+    qq: ["yanvar", "fevral", "mart", "aprel", "may", "iyun", "iyul", "avgust", "sentyabr", "oktyabr", "noyabr", "dekabr"],
+    uz: ["yanvar", "fevral", "mart", "aprel", "may", "iyun", "iyul", "avgust", "sentabr", "oktabr", "noyabr", "dekabr"]
+  };
+  var MONTHS_SHORT = { ru: ["янв", "фев", "мар", "апр", "мая", "июн", "июл", "авг", "сен", "окт", "ноя", "дек"], qq: ["yan", "fev", "mar", "apr", "may", "iyn", "iyl", "avg", "sen", "okt", "noy", "dek"], uz: ["yan", "fev", "mar", "apr", "may", "iyn", "iyl", "avg", "sen", "okt", "noy", "dek"] };
+  var WD = { ru: ["вс", "пн", "вт", "ср", "чт", "пт", "сб"], qq: ["Ek", "Dú", "Si", "Sá", "Pi", "Ju", "Sh"], uz: ["Ya", "Du", "Se", "Ch", "Pa", "Ju", "Sh"] };
+  function dayMonth(d) { return LANG === "ru" ? d.getDate() + " " + MONTHS.ru[d.getMonth()] : d.getDate() + "-" + MONTHS[LANG][d.getMonth()]; }
+  function pick(qq, uz) { return LANG === "qq" ? qq : uz; }
+  // шаблоны: [регулярка, функция(m) → [каракалпакский, узбекский]]
+  var PATTERNS = [
+    [/^(\d+) из (\d+)$/, function (m) { return [m[2] + " ishinen " + m[1], m[2] + " tadan " + m[1]]; }],
+    [/^Слайд (\d+)$/, function (m) { return ["Slayd " + m[1], "Slayd " + m[1]]; }],
+    [/^Пройдено (\d+) из (\d+)$/, function (m) { return [m[2] + " sabaqtan " + m[1] + " ótildi", m[2] + " ta darsdan " + m[1] + " tasi o‘tildi"]; }],
+    [/^(\d+) из (\d+) уроков$/, function (m) { return [m[2] + " sabaqtan " + m[1], m[2] + " ta darsdan " + m[1] + " ta"]; }],
+    [/^(\d+) уроков$/, function (m) { return [m[1] + " sabaq", m[1] + " ta dars"]; }],
+    [/^Следующий: «(.+)»$/, function (m) { var t = tr(m[1]); return t && ["Keyingisi: «" + t + "»", "Keyingisi: «" + t + "»"]; }],
+    [/^(\d+)\. (.+)$/, function (m) { var t = tr(m[2]); return t && [m[1] + ". " + t, m[1] + ". " + t]; }],
+    [/^Проверьте себя: (.+)$/, function (m) { var t = tr(m[1]); return t && ["Ózińizdi tekseriń: " + t, "O‘zingizni tekshiring: " + t]; }],
+    [/^Источник: (.+)$/, function (m) { var t = CYR.test(m[1]) ? tr(m[1]) : m[1]; return t && ["Derek: " + t, "Manba: " + t]; }],
+    [/^(\d+) (новость|новости|новостей)$/, function (m) { return [m[1] + " jańalıq", m[1] + " ta yangilik"]; }],
+    [/^Дайджест: (.+)$/, function (m) { return ["Dayjest: " + m[1], "Dayjest: " + m[1]]; }],
+    [/^(.+): новости недели$/, function (m) { var t = tr(m[1]); return t && [t + ": hápte jańalıqları", t + ": hafta yangiliklari"]; }],
+    [/^Обновлено (.+)$/, function (m) { return ["Jańalandı: " + m[1], "Yangilandi: " + m[1]]; }],
+    [/^следующий выпуск (.+)$/, function (m) { return ["keyingi shıǵarılım: " + m[1], "keyingi son: " + m[1]]; }],
+    [/^На этой неделе новостей по выбранной теме нет\. Следующий выпуск — (.+)\.$/, function (m) { return ["Bul háptede tańlanǵan tema boyınsha jańalıqlar joq. Keyingi shıǵarılım — " + m[1] + ".", "Bu haftada tanlangan mavzu bo‘yicha yangiliklar yo‘q. Keyingi son — " + m[1] + "."]; }],
+    [/^([\d\s ]+) сум$/, function (m) { return [m[1] + " swm", m[1] + " so‘m"]; }],
+    [/^(\d+) мес\.$/, function (m) { return [m[1] + " ay", m[1] + " oy"]; }],
+    [/^([\d.,]+)% годовых$/, function (m) { return ["jıllıq " + m[1] + "%", "yillik " + m[1] + "%"]; }],
+    [/^от ([\d.,]+)%$/, function (m) { return [m[1] + "% ten", m[1] + "% dan"]; }],
+    [/^([\d\s ,]+) млрд$/, function (m) { return [m[1] + " mlrd", m[1] + " mlrd"]; }],
+    [/^([\d\s ,]+) млн$/, function (m) { return [m[1] + " mln", m[1] + " mln"]; }],
+    [/^(\d+) шт\.$/, function (m) { return [m[1] + " dana", m[1] + " ta"]; }],
+    [/^Ставка ([\d.,]+)% подставлена в калькулятор$/, function (m) { return [m[1] + "% stavka kalkulyatorǵa qoyıldı", m[1] + "% stavka kalkulyatorga qo‘yildi"]; }]
+  ];
+  // Перевод одной строки; null — если перевода нет
+  function tr(s) {
+    if (LANG === "ru" || s == null) return s;
+    var key = String(s).replace(/\s+/g, " ").trim();
+    if (!key || !CYR.test(key)) return key;
+    var hit = TR[key];
+    if (hit) return hit[LI[LANG]];
+    for (var i = 0; i < PATTERNS.length; i++) {
+      var m = key.match(PATTERNS[i][0]);
+      if (m) { var r = PATTERNS[i][1](m); if (r) return r[LI[LANG]]; }
+    }
+    var seps = [" · ", " — "];   // «Льготы · 10 декабря», «Айгүл · Кредиты», «Банк А — Ипотека»
+    for (var k = 0; k < seps.length; k++) if (key.indexOf(seps[k]) > 0) {
+      var parts = key.split(seps[k]).map(tr);
+      if (parts.every(function (p) { return p != null; })) return parts.join(seps[k]);
+    }
+    return null;
+  }
+  function trOr(s) { var t = tr(s); return t == null ? s : t; }
+  // Переводит готовый HTML на странице: текст и подписи (placeholder, aria-label, title, alt)
+  var ATTRS = ["placeholder", "aria-label", "title", "alt", "label"];
+  function translateDom(root) {
+    if (LANG === "ru" || !root || document.body.classList.contains("admin-mode")) return;
+    var w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT), n, list = [];
+    while ((n = w.nextNode())) if (CYR.test(n.nodeValue) && !(n.parentElement && n.parentElement.closest("script,style,textarea,[data-notr]"))) list.push(n);
+    list.forEach(function (node) {
+      var v = node.nodeValue, t = tr(v);
+      if (t != null && t !== v.trim()) node.nodeValue = v.match(/^\s*/)[0] + t + v.match(/\s*$/)[0];
+      else if (t == null && window.console) console.warn("Imkon: нет перевода [" + LANG + "]:", v.trim());
+    });
+    var els = root.querySelectorAll ? root.querySelectorAll("[placeholder],[aria-label],[title],[alt],optgroup[label]") : [];
+    Array.prototype.forEach.call(els, function (el) {
+      ATTRS.forEach(function (a) {
+        var v = el.getAttribute(a);
+        if (v && CYR.test(v)) { var t = tr(v); if (t != null) el.setAttribute(a, t); }
+      });
+    });
+  }
+  var observer = window.MutationObserver ? new MutationObserver(function (muts) {
+    if (LANG === "ru") return;
+    muts.forEach(function (m) {
+      if (m.type === "characterData") translateDom(m.target.parentNode);
+      else Array.prototype.forEach.call(m.addedNodes, function (x) { translateDom(x.nodeType === 3 ? x.parentNode : x); });
+    });
+  }) : null;
 
   /* ---------- Данные: Google Таблица через Apps Script или файлы /data ---------- */
   var SHEETS = { news: 1, offers: 1, questions: 1, clinics: 1, places: 1, events: 1, slides: 1 };
@@ -185,7 +270,13 @@
         return (!s.start || String(s.start).slice(0, 10) <= today) && (!s.end || String(s.end).slice(0, 10) >= today);
       }).sort(function (a, b) { return (Number(a.order) || 99) - (Number(b.order) || 99); }).slice(0, 5).map(function (s) {
         if (lang === "ru") return s;
-        return Object.assign({}, s, { title: s["title_" + lang] || s.title, text: s["text_" + lang] || s.text });
+        var title = s["title_" + lang] || tr(s.title), text = s["text_" + lang] || (s.text ? tr(s.text) : "");
+        return title && text != null ? Object.assign({}, s, { title: title, text: text, tag: tr(s.tag) || "", button: s.button ? tr(s.button) || "" : "" }) : null;
+      }).filter(Boolean).map(function (s) {   // слайд без перевода на этой версии не показываем
+        // ссылка на новость, которой нет на этом языке, ведёт в раздел новостей
+        var m = String(s.link || "").match(/^#news\/(.+)$/);
+        if (lang !== "ru" && m && m[1].indexOf("week/") !== 0 && !r[0].some(function (n) { return String(n.id) === decodeURIComponent(m[1]); })) s = Object.assign({}, s, { link: "#news" });
+        return s;
       });
       var tiles = [
         ["#news", "news", "primary", T("news")], ["#health", "healthPlus", "red", T("health")],
@@ -208,7 +299,7 @@
           tiles.map(function (t) { return '<a class="tile" href="' + t[0] + '">' + ico(t[1], t[2]) + "<b>" + t[3] + "</b></a>"; }).join("") +
         "</div></section>" +
         '<section class="section"><div class="section-head"><h2>' + T("regionNews") + '</h2><a href="#news">' + T("allNews") + '</a></div><div class="grid grid-3">' +
-          news.map(newsCard).join("") +
+          (news.length ? news.map(newsCard).join("") : '<div class="card muted">' + esc(tr("Пока нет новостей на этом языке. Они появятся после ближайшего сбора.") || "Пока нет новостей на этом языке. Они появятся после ближайшего сбора.") + "</div>") +
         "</div></section>" +
         '<section class="section grid grid-2">' +
           '<a class="card item" href="#credits">' + ico("calc", "ochre") + '<span class="txt"><b>' + T("calcT") + '</b><span>' + T("calcS") + '</span></span>' + chev() + "</a>" +
@@ -240,8 +331,8 @@
   function addDays(d, n) { var x = new Date(d); x.setDate(x.getDate() + n); return x; }
   function weekLabel(ws) {
     var we = addDays(ws, 6);
-    var m1 = ws.toLocaleDateString("ru-RU", { month: "long" }), m2 = we.toLocaleDateString("ru-RU", { month: "long" });
-    return ws.getDate() + (m1 === m2 ? "" : " " + ws.toLocaleDateString("ru-RU", { day: "numeric", month: "long" }).replace(/^\d+\s/, "")) + "–" + we.getDate() + " " + we.toLocaleDateString("ru-RU", { day: "numeric", month: "long" }).replace(/^\d+\s/, "");
+    if (ws.getMonth() === we.getMonth()) return LANG === "ru" ? ws.getDate() + "–" + dayMonth(we) : ws.getDate() + "–" + dayMonth(we);
+    return dayMonth(ws) + " – " + dayMonth(we);
   }
   function sortNews(list) { return list.slice().sort(function (a, b) { return String(b.date).localeCompare(String(a.date)); }); }
   function tagHtml(cat) { return '<span class="tag ' + (catInfo(cat)[0] === "primary" ? "" : catInfo(cat)[0]) + '">' + esc(cat) + "</span>"; }
@@ -419,11 +510,10 @@
         '<span class="wp">' + ((hk === "rain" || hk === "snow" || hk === "storm") && p >= 10 ? p + "%" : "") + "</span><b>" + deg(hr.temperature_2m[i]) + "</b></span>";
     }
     var lo = Math.min.apply(null, dl.temperature_2m_min), hi = Math.max.apply(null, dl.temperature_2m_max), span = hi - lo || 1;
-    var loc = LANG === "ru" ? "ru-RU" : "uz-Latn-UZ";
     var days = dl.time.map(function (t, k) {
       var a = dl.temperature_2m_min[k], b = dl.temperature_2m_max[k], dk = wKind(dl.weather_code[k]);
       var p = dl.precipitation_probability_max ? dl.precipitation_probability_max[k] : 0;
-      var name = k === 0 ? T("todayCap") : new Date(t + "T12:00:00").toLocaleDateString(loc, { weekday: "short" });
+      var name = k === 0 ? T("todayCap") : WD[LANG][new Date(t + "T12:00:00").getDay()];
       var bar = '<span class="wbar"><span style="left:' + Math.round((a - lo) / span * 100) + "%;width:" + Math.max(6, Math.round((b - a) / span * 100)) + "%;background:linear-gradient(90deg," + tempColor(a) + "," + tempColor(b) + ')"></span>' +
         (k === 0 ? '<i style="left:calc(' + Math.round((Math.min(Math.max(c.temperature_2m, a), b) - lo) / span * 100) + '% - 4px)"></i>' : "") + "</span>";
       return '<div class="wd"><span class="wdn">' + esc(name) + '</span><span class="wdi">' + wIcon(dk, false) + '<span class="wp">' + ((dk === "rain" || dk === "snow" || dk === "storm") && p >= 10 ? p + "%" : "") + "</span></span>" +
@@ -526,7 +616,7 @@
     if (term.length < 2) { box.innerHTML = ""; return; }
     Promise.all([load("news"), load("courses"), load("clinics"), load("places"), load("offers")]).then(function (r) {
       var hits = [];
-      function m() { return Array.prototype.some.call(arguments, function (s) { return String(s || "").toLowerCase().indexOf(term) >= 0; }); }
+      function m() { return Array.prototype.some.call(arguments, function (s) { return String(s || "").toLowerCase().indexOf(term) >= 0 || String(trOr(s) || "").toLowerCase().indexOf(term) >= 0; }); }
       r[0].forEach(function (n) { if (m(n.title, n.summary, n.category, n.district)) hits.push(["#news/" + n.id, "Новости", n.title]); });
       r[1].forEach(function (c) { if (m(c.title, c.summary)) hits.push(["#learn/" + c.id, "Курс", c.title]); });
       r[2].forEach(function (c) { if (m(c.name, c.district, c.type)) hits.push(["#health/clinics", "Здоровье", c.name]); });
@@ -588,8 +678,8 @@
 
       return '<div class="page-head"><a class="icon-btn" href="#home" aria-label="На главную">' + svg("back") + "</a>" +
           '<div style="flex:1;min-width:0"><h1>Новости</h1><div class="small muted">Обновлено ' +
-          (latest ? latest.toLocaleDateString("ru-RU", { weekday: "short", day: "numeric", month: "long" }) : "—") +
-          " · следующий выпуск " + nextIssue.toLocaleDateString("ru-RU", { day: "numeric", month: "long" }) + "</div></div></div>" +
+          (latest ? WD[LANG][latest.getDay()] + ", " + dayMonth(latest) : "—") +
+          " · следующий выпуск " + dayMonth(nextIssue) + "</div></div></div>" +
 
         (digest.length ? '<section class="hero digest">' +
           '<div class="ornament" aria-hidden="true"></div>' +
@@ -619,7 +709,7 @@
 
         '<section class="section"><div class="section-head"><h2>' + (cat === "Все" ? "Новости недели" : esc(cat) + ": новости недели") + "</h2></div>" +
           (shownWeek.length ? '<div class="grid grid-2">' + shownWeek.map(newsRow).join("") + "</div>"
-            : '<div class="card muted">На этой неделе новостей по выбранной теме нет. Следующий выпуск — ' + nextIssue.toLocaleDateString("ru-RU", { day: "numeric", month: "long" }) + ".</div>") +
+            : '<div class="card muted">На этой неделе новостей по выбранной теме нет. Следующий выпуск — ' + dayMonth(nextIssue) + ".</div>") +
         "</section>" +
         (earlier.length ? '<section class="section"><div class="section-head"><h2>Ранее</h2></div><div class="grid grid-2">' + earlier.map(newsRow).join("") + "</div></section>" : "") +
 
@@ -849,8 +939,8 @@
               "</div></div>";
           }).join("") + "</div>" +
         "</section>" +
-        '<div class="notice section">' + (demo ? "Банки и цифры здесь — примеры. Реальные условия добавьте в Google Таблицу (лист offers). " : "") +
-          "Расчёт справочный и не является финансовой рекомендацией. Перед подписанием договора уточняйте полную стоимость кредита в банке.</div>";
+        '<div class="notice section">' + (demo ? "<span>Банки и цифры здесь — примеры. Реальные условия добавьте в Google Таблицу (лист offers).</span> " : "") +
+          "<span>Расчёт справочный и не является финансовой рекомендацией. Перед подписанием договора уточняйте полную стоимость кредита в банке.</span></div>";
     });
   }
 
@@ -889,7 +979,7 @@
         '<section id="events" class="section"><div class="section-head"><h2>Афиша</h2></div><div class="grid grid-2">' +
           events.map(function (e) {
             var d = new Date(e.date);
-            return '<div class="card item"><div class="event-date c-primary"><b>' + (isNaN(d) ? "—" : d.getDate()) + "</b><span>" + (isNaN(d) ? "" : d.toLocaleDateString("ru-RU", { month: "short" })) + "</span></div>" +
+            return '<div class="card item"><div class="event-date c-primary"><b>' + (isNaN(d) ? "—" : d.getDate()) + "</b><span>" + (isNaN(d) ? "" : MONTHS_SHORT[LANG][d.getMonth()]) + "</span></div>" +
               '<span class="txt"><b>' + esc(e.title) + "</b><span>" + [e.place, e.time, e.price].filter(Boolean).map(esc).join(" · ") + "</span></span></div>";
           }).join("") + "</div></section>" +
         '<section class="section card stack" style="background:var(--ochre-soft)"><h2 style="margin:0;color:var(--ochre-ink)">У вас кафе, магазин или клуб?</h2>' +
@@ -971,7 +1061,7 @@
     if (window.ImkonAdmin) return go();
     app.innerHTML = '<div class="loader">' + T("loading") + '</div>';
     var s = document.createElement("script");
-    s.src = "admin.js?v=3"; s.onload = go;
+    s.src = "admin.js?v=4"; s.onload = go;
     s.onerror = function () { app.innerHTML = '<div class="empty">Не удалось загрузить админ-панель.</div>'; };
     document.head.appendChild(s);
   }
@@ -990,6 +1080,7 @@
       var anchor = typeof out === "string" ? null : out.anchor;
       clearInterval(slider.timer);
       app.innerHTML = html;
+      translateDom(app);
       startSlider();
       loadWidgets();
       var el = anchor && document.getElementById(anchor);
@@ -1073,6 +1164,7 @@
   });
 
   window.addEventListener("hashchange", render);
+  if (observer) observer.observe(document.body, { childList: true, subtree: true, characterData: true });
   applyLang();
   render();
 

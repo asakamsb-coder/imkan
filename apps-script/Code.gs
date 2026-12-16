@@ -249,7 +249,10 @@ function collectNews() {
         if (useful && !scoreCategory_(text).score) return;
         if (!useful && words.length && !words.some(function (w) { return text.indexOf(w) >= 0; })) return;
         var cat = (!s.category || String(s.category).toLowerCase() === 'авто') ? guessCategory_(text) : String(s.category);
+        var lang = detectLang_(it.title + ' ' + it.summary);
+        if (lang === 'uz') { it.title = uzLatin_(it.title); it.summary = uzLatin_(it.summary); }
         var rec = {
+          lang: lang,
           id: 'a' + Utilities.getUuid().slice(0, 8), date: it.date || new Date(), category: cat,
           district: s.district || 'Весь регион', title: it.title.slice(0, 200),
           summary: it.summary.slice(0, 300), body: '', source: s.name, link: it.link,
@@ -369,11 +372,36 @@ function readKenes_(listUrl, withPhoto, since) {
       while (!summary && (pm = pre.exec(after))) { var t = text(pm[1]); if (t.length > 40) summary = t; }
       if (summary.length > 280) summary = summary.slice(0, 280).replace(/\s+\S*$/, '') + '…';
       var img = withPhoto ? (after.match(/\/media\/uploads\/[^"'\s)]+?\.(?:jpe?g|png|webp)/i) || [])[0] : '';
+      if (l[1] === 'qq') { title = kaaLatin_(title); summary = kaaLatin_(summary); }
+      if (l[1] === 'uz') { title = uzLatin_(title); summary = uzLatin_(summary); }
       if (l[1] === 'ru') ruText = title + ' ' + summary;
       out.push({ post: id, lang: l[1], title: title, summary: summary, date: date, link: base + '/' + l[0] + '/posts/' + id + '/', image: img ? base + img : '', ruText: ruText });
     });
   });
   return out;
+}
+
+/** Каракалпакский: кириллица → латиница (алфавит 2016 года). */
+function kaaLatin_(t) {
+  var map = { 'а':'a','ә':'á','б':'b','в':'v','г':'g','ғ':'ǵ','д':'d','е':'e','ё':'yo','ж':'j','з':'z','и':'i','й':'y','к':'k','қ':'q','л':'l','м':'m','н':'n','ң':'ń','о':'o','ө':'ó','п':'p','р':'r','с':'s','т':'t','у':'u','ү':'ú','ў':'w','ф':'f','х':'x','ҳ':'h','ц':'c','ч':'ch','ш':'sh','щ':'sh','ъ':'','ы':'ı','ь':'','э':'e','ю':'yu','я':'ya' };
+  return String(t || '').replace(/[А-Яа-яЁёӘәҒғҚқҢңӨөҮүЎўҲҳ]/g, function (ch) {
+    var low = ch.toLowerCase(), r = map[low];
+    if (r == null) return ch;
+    return ch === low ? r : r.charAt(0).toUpperCase() + r.slice(1);
+  });
+}
+/** Узбекский: приводим «ş, ç, ğ, ö» к стандартной латинице (sh, ch, g‘, o‘). */
+function uzLatin_(t) {
+  return String(t || '').replace(/ş/g, 'sh').replace(/Ş/g, 'Sh').replace(/ç/g, 'ch').replace(/Ç/g, 'Ch')
+    .replace(/ğ/g, 'g‘').replace(/Ğ/g, 'G‘').replace(/ö/g, 'o‘').replace(/Ö/g, 'O‘').replace(/[`'ʻ]/g, '‘');
+}
+/** Язык текста: ru, uz или qq (так же, как на сайте). */
+function detectLang_(t) {
+  t = String(t || '');
+  if (/[áǵńóúıÁǴŃÓÚ]|[әөүңӘӨҮҢ]/.test(t)) return 'qq';
+  var cyr = (t.match(/[а-яё]/gi) || []).length, lat = (t.match(/[a-z]/gi) || []).length;
+  if (cyr >= lat) return /[ўқғҳЎҚҒҲ]/.test(t) ? 'uz' : 'ru';
+  return 'uz';
 }
 
 function readFeed_(url) {

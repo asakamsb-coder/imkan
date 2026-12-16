@@ -207,6 +207,9 @@
       '<div class="field" style="margin:0"><label>Ссылка на источник</label><input name="link" type="url" value="' + esc(n.link) + '" placeholder="https://…" /></div></div>' +
       '<div class="row"><div class="field" style="margin:0"><label>Дата</label><input type="date" name="date" value="' + esc(String(n.date || today()).slice(0, 10)) + '" /></div>' +
       '<div class="field" style="margin:0"><label>Фото (ссылка, необязательно)</label><input name="image" value="' + esc(n.image) + '" placeholder="https://…" /></div></div>' +
+      '<div class="field" style="margin:0"><label>Язык новости — на какой версии сайта показывать</label><select name="lang">' +
+        [["", "Определить автоматически"], ["ru", "Русский (RU)"], ["qq", "Каракалпакский (QQ)"], ["uz", "Узбекский (UZ)"]].map(function (o) { return '<option value="' + o[0] + '"' + (o[0] === String(n.lang || "") ? " selected" : "") + ">" + o[1] + "</option>"; }).join("") +
+      "</select></div>" +
       '<div class="adm-actions"><button class="btn btn-primary">Сохранить</button><button type="button" class="btn btn-soft" data-adm="cancel-news">Отмена</button></div></form>';
   }
 
@@ -376,7 +379,7 @@
     }
     if (f.dataset.adm === "save-news") {
       var n = Object.assign({}, S.newsEdit);
-      ["title", "summary", "body", "category", "district", "source", "link", "date", "image"].forEach(function (k) { n[k] = f.elements[k].value.trim(); });
+      ["title", "summary", "body", "category", "district", "source", "link", "date", "image", "lang"].forEach(function (k) { n[k] = f.elements[k].value.trim(); });
       if (n.link && !/^https?:\/\//.test(n.link)) { toast("Ссылка должна начинаться с https://"); return; }
       var row = n._row; delete n._row;
       busy(true);

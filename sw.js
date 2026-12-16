@@ -1,6 +1,6 @@
 /* Офлайн-кэш: сайт открывается даже без интернета (последняя загруженная версия). */
-const CACHE = "imkon-v2";
-const CORE = ["/", "/index.html", "/styles.css", "/app.js", "/config.js", "/assets/logo.svg"];
+const CACHE = "imkon-v3";
+const CORE = ["/", "/index.html", "/styles.css", "/i18n.js", "/app.js", "/config.js", "/assets/logo.svg"];
 
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(CORE)).then(() => self.skipWaiting()));
