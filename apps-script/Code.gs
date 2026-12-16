@@ -492,3 +492,8 @@ function folder_(name) {
   var it = DriveApp.getFoldersByName(name);
   return it.hasNext() ? it.next() : DriveApp.createFolder(name);
 }
+
+/** Выполните один раз из редактора, чтобы разрешить скрипту сохранять фото в Google Диск. */
+function authorizeDrive() {
+  DriveApp.getRootFolder();
+}
