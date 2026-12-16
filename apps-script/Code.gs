@@ -11,7 +11,7 @@
 
 // Листы, которые сайт может читать (всё остальное — закрыто).
 var PUBLIC_SHEETS = {
-  news:      ['id', 'date', 'category', 'district', 'title', 'summary', 'body', 'source', 'link', 'image', 'pinned', 'digest', 'published'],
+  news:      ['id', 'date', 'category', 'district', 'title', 'summary', 'body', 'source', 'link', 'image', 'pinned', 'digest', 'published', 'lang'],
   offers:    ['id', 'bank', 'color', 'type', 'rate', 'term_max', 'amount_max', 'features', 'link', 'published'],
   questions: ['id', 'date', 'author', 'topic', 'question', 'answer', 'answered_by', 'published'],
   clinics:   ['id', 'district', 'type', 'name', 'address', 'phone', 'hours', 'map', 'published'],
@@ -159,7 +159,9 @@ function json_(obj) {
    (колонка published пустая). Вы проверяете их и ставите «да» — новость на сайте.
    ===================================================================== */
 
-var SOURCE_COLS = ['name', 'url', 'category', 'district', 'keywords', 'active'];
+var SOURCE_COLS = ['name', 'url', 'category', 'district', 'keywords', 'active', 'photo'];
+// photo = «да» — брать фото из источника. Включайте только если источник разрешил использовать свои фото.
+var KENES = ['Жокаргы Кенес', 'https://joqargikenes.uz/ru/categories/news/', 'авто', 'Каракалпакстан', '', 'да', 'нет'];
 
 // Адрес сайта — нужен, чтобы загрузить стартовые новости (importStarterNews).
 var SITE_URL = 'https://imkan-six.vercel.app';
@@ -204,7 +206,12 @@ function collectNews() {
     ].forEach(function (r) { sl.appendRow(r); });
   }
   var src = sheet_('sources', SOURCE_COLS);
+  ensureCols_(src, SOURCE_COLS);
+  // официальный сайт Жокаргы Кенеса добавляется в источники автоматически
+  var srcUrls = src.getLastRow() > 1 ? src.getRange(2, 2, src.getLastRow() - 1, 1).getValues().map(function (r) { return String(r[0]); }) : [];
+  if (!srcUrls.some(function (u) { return u.indexOf('joqargikenes.uz') >= 0; })) src.appendRow(KENES);
   var news = sheet_('news', PUBLIC_SHEETS.news);
+  ensureCols_(news, PUBLIC_SHEETS.news);
   var head = news.getRange(1, 1, 1, news.getLastColumn()).getValues()[0].map(String);
   var linkCol = head.indexOf('link');
   var known = {};
@@ -217,6 +224,21 @@ function collectNews() {
   src.getDataRange().getValues().slice(1).forEach(function (row) {
     var s = {}; SOURCE_COLS.forEach(function (c, i) { s[c] = row[i]; });
     if (String(s.active).toLowerCase() !== 'да' || !s.url) return;
+    if (String(s.url).indexOf('joqargikenes.uz') >= 0) {
+      try {
+        readKenes_(String(s.url), String(s.photo).toLowerCase() === 'да', since).forEach(function (it) {
+          if (known[it.link]) return;
+          var rec = {
+            id: 'jk' + it.post + '-' + it.lang, date: it.date, category: guessCategory_((it.ruText || it.title).toLowerCase()),
+            district: s.district || 'Каракалпакстан', title: it.title.slice(0, 200), summary: it.summary.slice(0, 300), body: '',
+            source: s.name, link: it.link, image: it.image || '', pinned: '', digest: '', published: '', lang: it.lang
+          };
+          news.appendRow(head.map(function (h) { return rec[h] == null ? '' : rec[h]; }));
+          known[it.link] = true; added++;
+        });
+      } catch (e) { errors.push(s.name + ': ' + e.message); }
+      return;
+    }
     var words = String(s.keywords || '').split(',').map(function (w) { return w.trim().toLowerCase(); }).filter(String);
     try {
       readFeed_(String(s.url)).forEach(function (it) {
@@ -316,6 +338,44 @@ function importStarterNews() {
 }
 
 /** Читает RSS 2.0 или Atom. Возвращает [{title, link, summary, date}]. */
+/**
+ * Новости с сайта Жокаргы Кенеса (у сайта нет RSS — читаем страницы).
+ * Каждая новость берётся на трёх языках: русский (/ru/), каракалпакский (/kk/) и узбекский (/uz/).
+ */
+function readKenes_(listUrl, withPhoto, since) {
+  var base = 'https://joqargikenes.uz';
+  var html = UrlFetchApp.fetch(listUrl, { muteHttpExceptions: true }).getContentText();
+  var ids = [], m, re = /\/ru\/posts\/(\d+)\//g;
+  while ((m = re.exec(html)) && ids.length < 12) if (ids.indexOf(m[1]) < 0) ids.push(m[1]);
+  var langs = [['ru', 'ru'], ['kk', 'qq'], ['uz', 'uz']], reqs = [];
+  ids.forEach(function (id) { langs.forEach(function (l) { reqs.push({ url: base + '/' + l[0] + '/posts/' + id + '/', muteHttpExceptions: true }); }); });
+  var res = reqs.length ? UrlFetchApp.fetchAll(reqs) : [];
+  var text = function (s) { return String(s || '').replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/&quot;/g, '"').replace(/&laquo;/g, '«').replace(/&raquo;/g, '»').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim(); };
+  var out = [];
+  ids.forEach(function (id, i) {
+    var ruText = '';
+    langs.forEach(function (l, k) {
+      var r = res[i * 3 + k];
+      if (!r || r.getResponseCode() !== 200) return;
+      var page = r.getContentText();
+      var h1 = page.match(/<h1[^>]*>([\s\S]*?)<\/h1>/i);
+      var title = text(h1 ? h1[1] : (page.match(/<title>([\s\S]*?)<\/title>/i) || [])[1]);
+      if (!title || title.length < 15) return;               // пропускаем короткие «Назначение» и пустые страницы
+      var after = h1 ? page.slice(page.indexOf(h1[0])) : page;
+      var dm = after.match(/(\d{2})\.(\d{2})\.(20\d{2})/);
+      var date = dm ? new Date(+dm[3], +dm[2] - 1, +dm[1], 12) : new Date();
+      if (date < since) return;
+      var summary = '', pm, pre = /<p[^>]*>([\s\S]*?)<\/p>/gi;
+      while (!summary && (pm = pre.exec(after))) { var t = text(pm[1]); if (t.length > 40) summary = t; }
+      if (summary.length > 280) summary = summary.slice(0, 280).replace(/\s+\S*$/, '') + '…';
+      var img = withPhoto ? (after.match(/\/media\/uploads\/[^"'\s)]+?\.(?:jpe?g|png|webp)/i) || [])[0] : '';
+      if (l[1] === 'ru') ruText = title + ' ' + summary;
+      out.push({ post: id, lang: l[1], title: title, summary: summary, date: date, link: base + '/' + l[0] + '/posts/' + id + '/', image: img ? base + img : '', ruText: ruText });
+    });
+  });
+  return out;
+}
+
 function readFeed_(url) {
   var res = UrlFetchApp.fetch(url, { muteHttpExceptions: true, followRedirects: true });
   if (res.getResponseCode() >= 400) throw new Error('HTTP ' + res.getResponseCode());
