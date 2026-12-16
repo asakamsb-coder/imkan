@@ -77,6 +77,73 @@
     return '<div class="page-head"><a class="icon-btn" href="#home" aria-label="На главную">' + svg("back") + "</a><h1>" + esc(title) + "</h1>" + (extra || "") + "</div>";
   }
 
+
+  /* ---------- Языки: ru / qq / uz ---------- */
+  var LANGS = ["ru", "qq", "uz"];
+  var LANG = (function () { try { var v = localStorage.getItem("imkon:lang"); return LANGS.indexOf(v) >= 0 ? v : "ru"; } catch (e) { return "ru"; } })();
+  var DICT = {
+    home: ["Главная", "Bas bet", "Bosh sahifa"], news: ["Новости", "Jańalıqlar", "Yangiliklar"],
+    health: ["Здоровье", "Den sawlıq", "Sog‘liq"], learn: ["Обучение", "Oqıw", "Ta’lim"],
+    credits: ["Кредиты", "Kreditler", "Kreditlar"], leisure: ["Отдых", "Dem alıw", "Dam olish"],
+    info: ["Полезное", "Paydalı", "Foydali"], cta: ["Консультация", "Konsultaciya", "Maslahat"],
+    region: ["Каракалпакстан", "Qaraqalpaqstan", "Qoraqalpog‘iston"],
+    foot1: ["— некоммерческая информационная платформа для жителей Республики Каракалпакстан.",
+      "— Qaraqalpaqstan Respublikası turǵınları ushın kommerciyalıq emes maǵlıwmat platforması.",
+      "— Qoraqalpog‘iston Respublikasi aholisi uchun notijorat axborot platformasi."],
+    foot2: ["Сведения о банковских продуктах справочные и не являются финансовой рекомендацией. Медицинская информация не заменяет консультацию врача. Точные условия уточняйте в организациях.",
+      "Bank ónimleri haqqındaǵı maǵlıwmatlar tek maǵlıwmat ushın berilgen hám qarjılıq usınıs emes. Medicinalıq maǵlıwmat shıpaker keńesin almastırmaydı. Anıq shártlerdi shólkemlerden biliń.",
+      "Bank mahsulotlari haqidagi ma’lumotlar ma’lumot uchun berilgan va moliyaviy tavsiya emas. Tibbiy ma’lumot shifokor maslahatini almashtirmaydi. Aniq shartlarni tashkilotlardan aniqlang."],
+    loading: ["Загрузка…", "Júklenbekte…", "Yuklanmoqda…"],
+    weather: ["Погода в Нукусе", "Nókiste hawa rayı", "Nukusda ob-havo"], today: ["сегодня", "búgin", "bugun"],
+    rates: ["Курс валют ЦБ", "OB valyuta kursı", "MB valyuta kursi"], sum: ["сум", "swm", "so‘m"], on: ["на", "", ""],
+    day: ["днём", "kúndiz", "kunduzi"], night: ["ночью", "túnde", "kechasi"],
+    calcLink: ["Кредитный калькулятор →", "Kredit kalkulyatorı →", "Kredit kalkulyatori →"],
+    search: ["Поиск по сайту", "Sayt boyınsha izlew", "Sayt bo‘yicha qidiruv"],
+    searchPh: ["Поиск: кредит, поликлиника, курс, новости…", "Izlew: kredit, emlewxana, kurs, jańalıqlar…", "Qidiruv: kredit, poliklinika, kurs, yangiliklar…"],
+    quick: ["Быстрый доступ", "Tez kiriw", "Tezkor kirish"], benefits: ["Льготы", "Jeńillikler", "Imtiyozlar"], events: ["Афиша", "Afisha", "Afisha"],
+    regionNews: ["Новости", "Jańalıqlar", "Yangiliklar"], allNews: ["Все новости", "Barlıq jańalıqlar", "Barcha yangiliklar"],
+    calcT: ["Кредитный калькулятор", "Kredit kalkulyatorı", "Kredit kalkulyatori"],
+    calcS: ["Платёж и переплата — до похода в банк", "Tólem hám artıqsha tólem — bankke barmastan aldın", "To‘lov va ortiqcha to‘lov — bankka borishdan oldin"],
+    freeT: ["Бесплатное лечение", "Biypul emlew", "Bepul davolanish"],
+    freeS: ["Как получить помощь из госпакета", "Mámleket paketinen járdem alıw", "Davlat paketidan yordam olish"],
+    commT: ["Вопрос сообщества", "Jámiyet sorawı", "Jamoa savoli"], commAll: ["Все вопросы и ответы", "Barlıq sorawlar hám juwaplar", "Barcha savol va javoblar"],
+    ratesErr: ["Курсы временно недоступны. Смотрите на cbu.uz", "Kurslar waqtınsha joq. cbu.uz saytın qarań", "Kurslar vaqtincha mavjud emas. cbu.uz saytiga qarang"],
+    langLabel: ["Язык", "Til", "Til"], city: ["Нукус", "Nókis", "Nukus"], now: ["Сейчас", "Házir", "Hozir"],
+    todayCap: ["Сегодня", "Búgin", "Bugun"], maxS: ["Макс.:", "Maks.:", "Maks.:"], minS: ["Мин.:", "Min.:", "Min.:"],
+    days5: ["Прогноз на 5 дней", "5 kúnlik boljaw", "5 kunlik prognoz"], per7: ["7 дней", "7 kún", "7 kun"], perM: ["Месяц", "Ay", "Oy"], perY: ["Год", "Jıl", "Yil"]
+  };
+  function T(k) { var v = DICT[k]; return v ? (v[LANGS.indexOf(LANG)] || v[0]) : k; }
+  var CUR_NAMES = { USD: ["Доллар", "Dollar", "Dollar"], EUR: ["Евро", "Evro", "Yevro"], RUB: ["Рубль", "Rubl", "Rubl"], CNY: ["Юань", "Yuan", "Yuan"] };
+  var WMO_T = { qq: { 0: "Ashıq", 1: "Az bultlı", 2: "Bultlı", 3: "Bultlı", 45: "Duman", 48: "Duman", 61: "Jawın", 63: "Jawın", 65: "Kúshli jawın", 71: "Qar", 73: "Qar", 75: "Kúshli qar", 80: "Nóser", 81: "Nóser", 85: "Qar", 86: "Kúshli qar", 95: "Gúldirmama" },
+    uz: { 0: "Ochiq", 1: "Kam bulutli", 2: "Qisman bulutli", 3: "Bulutli", 45: "Tuman", 48: "Tuman", 51: "Shivalama", 53: "Shivalama", 61: "Yengil yomg‘ir", 63: "Yomg‘ir", 65: "Kuchli yomg‘ir", 71: "Yengil qor", 73: "Qor", 75: "Kuchli qor", 80: "Jala", 81: "Jala", 85: "Qor", 86: "Kuchli qor", 95: "Momaqaldiroq" } };
+  // Язык новости: колонка lang в таблице, иначе определяем по тексту
+  function detectLang(t) {
+    t = String(t || "");
+    if (/[áǵńóúıÁǴŃÓÚ]|[әөүңӘӨҮҢ]/.test(t)) return "qq";
+    var cyr = (t.match(/[а-яё]/gi) || []).length, lat = (t.match(/[a-z]/gi) || []).length;
+    if (cyr >= lat) return /[ўқғҳЎҚҒҲ]/.test(t) ? "uz" : "ru";
+    return "uz";
+  }
+  function newsLang(n) { var l = String(n.lang || "").trim().toLowerCase(); return LANGS.indexOf(l) >= 0 ? l : detectLang(n.title + " " + (n.summary || "")); }
+  function byLang(list) {
+    if (LANG === "ru") return list.filter(function (n) { return newsLang(n) === "ru"; });
+    return list.filter(function (n) { var l = newsLang(n); return l === LANG || l === "ru"; });  // нет перевода — показываем русскую
+  }
+  function applyLang() {
+    document.documentElement.lang = LANG === "qq" ? "kaa" : LANG;
+    document.querySelectorAll("[data-t]").forEach(function (el) { el.textContent = T(el.getAttribute("data-t")); });
+    document.querySelectorAll("[data-lang]").forEach(function (b) {
+      var on = b.getAttribute("data-lang") === LANG;
+      b.classList.toggle("active", on); b.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+  }
+  function setLang(l) {
+    if (LANGS.indexOf(l) < 0 || l === LANG) return;
+    LANG = l;
+    try { localStorage.setItem("imkon:lang", l); } catch (e) {}
+    applyLang(); render();
+  }
+
   /* ---------- Данные: Google Таблица через Apps Script или файлы /data ---------- */
   var SHEETS = { news: 1, offers: 1, questions: 1, clinics: 1, places: 1, events: 1, slides: 1 };
   function load(name) {
@@ -93,7 +160,7 @@
           .then(function (d) { if (!Array.isArray(d) || !d.length) throw new Error("empty"); return d; }) // пустой лист — берём примеры из /data
           .catch(fromFile)
       : fromFile();
-    return p.then(function (d) { cache[name] = d; return d; });
+    return p.then(function (d) { cache[name] = d; return d; }).then(function (d) { return name === "news" ? byLang(d) : d; });
   }
 
   function send(type, data) {
@@ -113,7 +180,7 @@
       var news = r[0].slice().sort(function (a, b) { return String(b.date).localeCompare(String(a.date)); }).slice(0, 3);
       var q = r[1][0];
       var today = new Date().toLocaleDateString("sv-SE", { timeZone: "Asia/Tashkent" });
-      var lang = (function () { try { return localStorage.getItem("imkon:lang") || "ru"; } catch (e) { return "ru"; } })();
+      var lang = LANG;
       var slides = r[2].filter(function (s) {
         return (!s.start || String(s.start).slice(0, 10) <= today) && (!s.end || String(s.end).slice(0, 10) >= today);
       }).sort(function (a, b) { return (Number(a.order) || 99) - (Number(b.order) || 99); }).slice(0, 5).map(function (s) {
@@ -121,36 +188,35 @@
         return Object.assign({}, s, { title: s["title_" + lang] || s.title, text: s["text_" + lang] || s.text });
       });
       var tiles = [
-        ["#news", "news", "primary", "Новости"], ["#health", "healthPlus", "red", "Здоровье"],
-        ["#health/benefits", "ben", "ochre", "Льготы"], ["#learn", "learn", "terra", "Обучение"],
-        ["#credits", "card", "primary", "Кредиты"], ["#leisure", "food", "ochre", "Отдых"],
-        ["#leisure/events", "cal", "terra", "Афиша"], ["#info", "info", "primary", "Полезное"]
+        ["#news", "news", "primary", T("news")], ["#health", "healthPlus", "red", T("health")],
+        ["#health/benefits", "ben", "ochre", T("benefits")], ["#learn", "learn", "terra", T("learn")],
+        ["#credits", "card", "primary", T("credits")], ["#leisure", "food", "ochre", T("leisure")],
+        ["#leisure/events", "cal", "terra", T("events")], ["#info", "info", "primary", T("info")]
       ];
       return (
         '<div class="hero-wrap">' +
           sliderHtml(slides) +
           '<aside class="side-widgets">' +
-            '<section class="widget weather" id="wWeather" aria-live="polite"><div class="w-head"><b>Погода в Нукусе</b><span>сегодня</span></div><div class="w-body muted small">Загрузка…</div></section>' +
-            '<section class="widget rates" id="wRates" aria-live="polite"><div class="w-head"><b>Курс валют ЦБ</b><span>сум</span></div><div class="w-body muted small">Загрузка…</div>' +
-              '<a class="small" href="#credits" style="font-weight:700;margin-top:auto">Кредитный калькулятор →</a></section>' +
+            '<section class="widget weather sky sky-cloudy" id="wWeather" aria-label="' + T("weather") + '"><div class="w-body small">' + T("loading") + '</div></section>' +
+            '<section class="widget rates" id="wRates" aria-label="' + T("rates") + '"><div class="w-head"><b>' + T("rates") + '</b></div><div class="w-body muted small">' + T("loading") + '</div></section>' +
           "</aside>" +
         "</div>" +
         '<form class="search search-bar" role="search" data-search>' + svg("search") +
-          '<label class="sr-only" for="q">Поиск по сайту</label><input id="q" name="q" placeholder="Поиск: кредит, поликлиника, курс, новости…" autocomplete="off" /></form>' +
+          '<label class="sr-only" for="q">' + T("search") + '</label><input id="q" name="q" placeholder="' + T("searchPh") + '" autocomplete="off" /></form>' +
         '<div id="searchResults" class="search-results"></div>' +
-        '<section class="section"><div class="section-head"><h2>Быстрый доступ</h2></div><div class="tiles">' +
+        '<section class="section"><div class="section-head"><h2>' + T("quick") + '</h2></div><div class="tiles">' +
           tiles.map(function (t) { return '<a class="tile" href="' + t[0] + '">' + ico(t[1], t[2]) + "<b>" + t[3] + "</b></a>"; }).join("") +
         "</div></section>" +
-        '<section class="section"><div class="section-head"><h2>Новости региона</h2><a href="#news">Все новости</a></div><div class="grid grid-3">' +
+        '<section class="section"><div class="section-head"><h2>' + T("regionNews") + '</h2><a href="#news">' + T("allNews") + '</a></div><div class="grid grid-3">' +
           news.map(newsCard).join("") +
         "</div></section>" +
         '<section class="section grid grid-2">' +
-          '<a class="card item" href="#credits">' + ico("calc", "ochre") + '<span class="txt"><b>Кредитный калькулятор</b><span>Платёж и переплата — до похода в банк</span></span>' + chev() + "</a>" +
-          '<a class="card item" href="#health/free">' + ico("healthPlus", "terra") + '<span class="txt"><b>Бесплатное лечение</b><span>Как получить помощь из госпакета</span></span>' + chev() + "</a>" +
+          '<a class="card item" href="#credits">' + ico("calc", "ochre") + '<span class="txt"><b>' + T("calcT") + '</b><span>' + T("calcS") + '</span></span>' + chev() + "</a>" +
+          '<a class="card item" href="#health/free">' + ico("healthPlus", "terra") + '<span class="txt"><b>' + T("freeT") + '</b><span>' + T("freeS") + '</span></span>' + chev() + "</a>" +
         "</section>" +
-        (q ? '<section class="section card stack"><div class="item">' + ico("chat", "terra") + '<span class="txt"><b>Вопрос сообщества</b><span>' + esc(q.topic) + "</span></span></div>" +
+        (q ? '<section class="section card stack"><div class="item">' + ico("chat", "terra") + '<span class="txt"><b>' + T("commT") + '</b><span>' + esc(q.topic) + "</span></span></div>" +
           '<h3 style="margin:0">' + esc(q.question) + "</h3>" +
-          '<div><a class="btn btn-soft" href="#community">Все вопросы и ответы</a></div></section>' : "")
+          '<div><a class="btn btn-soft" href="#community">' + T("commAll") + '</a></div></section>' : "")
       );
     });
   }
@@ -253,48 +319,194 @@
     66: "Ледяной дождь", 67: "Ледяной дождь", 71: "Небольшой снег", 73: "Снег", 75: "Сильный снег", 77: "Снежная крупа",
     80: "Ливень", 81: "Ливень", 82: "Сильный ливень", 85: "Снегопад", 86: "Сильный снегопад", 95: "Гроза", 96: "Гроза с градом", 99: "Гроза с градом" };
   function deg(t) { t = Math.round(t); return (t > 0 ? "+" : t < 0 ? "−" : "") + Math.abs(t) + "°"; }
-  function loadWidgets() {
+  /* ---------- Обложки новостей: рисуются автоматически по теме ---------- */
+  var SCENE = {
+    steth: '<path d="M6 3v6a4 4 0 0 0 8 0V3M10 13v3a5 5 0 0 0 10 0v-2"/><circle cx="20" cy="12" r="2"/>',
+    coins: '<ellipse cx="9" cy="7" rx="6" ry="2.5"/><path d="M3 7v4c0 1.4 2.7 2.5 6 2.5s6-1.1 6-2.5V7M3 11v4c0 1.4 2.7 2.5 6 2.5"/><ellipse cx="16" cy="15" rx="5" ry="2"/><path d="M11 15v3c0 1.1 2.2 2 5 2s5-.9 5-2v-3"/>',
+    globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18"/>',
+    bus: '<rect x="4" y="3" width="16" height="15" rx="3"/><path d="M4 11h16M8 21v-3M16 21v-3"/><circle cx="8" cy="14.5" r="1"/><circle cx="16" cy="14.5" r="1"/>',
+    wheat: '<path d="M12 21V8M12 12c-2-1-3-3-3-5 2 1 3 3 3 5zM12 12c2-1 3-3 3-5-2 1-3 3-3 5zM12 17c-2-1-3-3-3-5 2 1 3 3 3 5zM12 17c2-1 3-3 3-5-2 1-3 3-3 5zM12 8c-1-1-1-3 0-5 1 2 1 4 0 5z"/>',
+    drop: '<path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/><path d="M9 15a3 3 0 0 0 3 3"/>',
+    brief: '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M3 13h18"/>',
+    laptop: '<rect x="5" y="5" width="14" height="10" rx="1.5"/><path d="M2 19h20M10 9l-2 2 2 2M14 9l2 2-2 2"/>',
+    bolt: '<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>',
+    trophy: '<path d="M7 4h10v5a5 5 0 0 1-10 0zM7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4M12 14v4M8 21h8"/>',
+    snow: '<path d="M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7M9 4l3 2 3-2M9 20l3-2 3 2"/>',
+    gov: '<path d="M3 21h18M5 21V10M19 21V10M9 21V10M15 21V10M2 10l10-6 10 6z"/>'
+  };
+  var SCENE_RULES = [
+    ["snow", /погод|снег|мороз|жара|ob-havo|qor |sovuq/i],
+    ["steth", /врач|больниц|поликлин|здоров|медиц|лечен|вакцин|аптек|пациент|shifokor|kasalxona|sog.liq|tibbiy|dori|bemor/i],
+    ["learn", /школ|университ|вуз|студент|образован|учител|абитуриент|maktab|universitet|talaba|ta.lim|o.qituvchi|abituriyent/i],
+    ["coins", /банк|кредит|доллар|курс валют|ипотек|налог|бюджет|инвест|пенси|bank|kredit|dollar|soliq|investitsiya|pensiya/i],
+    ["bus", /транспорт|дорог|автобус|поезд|авиа|рейс|аэропорт|метро|avtobus|yo.l|poyezd|reys|aeroport/i],
+    ["wheat", /хлоп|пшениц|урож|сельск|фермер|paxta|bug.doy|hosil|fermer|qishloq xo/i],
+    ["drop", /арал|водо|воды|эколог|климат|орол|suv |ekolog|iqlim/i],
+    ["brief", /работ|ваканс|занятост|зарплат|ish o.rni|vakansiya|maosh|bandlik/i],
+    ["laptop", /цифров|\bit\b|интернет|приложени|онлайн|портал|raqamli|internet|ilova|onlayn/i],
+    ["bolt", /газ|электр|свет|коммунал|тариф|gaz|elektr|kommunal|tarif/i],
+    ["trophy", /спорт|футбол|чемпион|олимп|турнир|sport|futbol|chempion|olimpiada/i],
+    ["museum", /культур|музей|театр|фестивал|концерт|madaniyat|muzey|teatr|festival|konsert/i],
+    ["shield", /пожар|мчс|дтп|полиц|безопас|мошенн|yong.in|ichki ishlar|xavfsiz|firibgar/i],
+    ["globe", /президент|мирзи|саммит|визит|переговор|посол|prezident|sammit|tashrif|muzokara|elchi/i],
+    ["gov", /закон|постановлен|указ|министерств|хокимият|qonun|qaror|farmon|vazirlik|hokimiyat/i]
+  ];
+  var COVER_COL = { red: ["#c2385c", "#6e1430"], terra: ["#c46a3e", "#6e2e12"], ochre: ["#b9933f", "#5e4416"], primary: ["#1597a4", "#0a4a52"] };
+  function hashStr(s) { var h = 0; s = String(s); for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0; return Math.abs(h); }
+  function autoCover(n) {
+    var ci = catInfo(n.category), col = COVER_COL[ci[0]] || COVER_COL.primary;
+    var icon = null;
+    [n.title, n.summary || ""].forEach(function (text) {  // сначала ищем тему в заголовке, потом в описании
+      for (var k = 0; k < SCENE_RULES.length && !icon; k++) if (SCENE_RULES[k][1].test(text)) icon = SCENE_RULES[k][0];
+    });
+    icon = icon || ci[1];
+    var paths = SCENE[icon] || I[icon] || I.news;
+    var h = hashStr(n.id || n.title), gid = "g" + h, a = h % 3, b = (h >> 3) % 3;
+    var horn = "";
+    for (var x = -10; x < 420; x += 40) horn += '<path d="M' + x + ' 214c0-10 8-16 16-12s4 14-4 12M' + (x + 40) + ' 214c0-10-8-16-16-12s-4 14 4 12"/>';
+    return '<svg viewBox="0 0 400 225" preserveAspectRatio="xMidYMid slice" aria-hidden="true">' +
+      '<defs><linearGradient id="' + gid + '" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="' + col[0] + '"/><stop offset="1" stop-color="' + col[1] + '"/></linearGradient></defs>' +
+      '<rect width="400" height="225" fill="url(#' + gid + ')"/>' +
+      '<circle cx="' + [330, 70, 300][a] + '" cy="' + [30, 40, 190][a] + '" r="' + (90 + b * 20) + '" fill="#fff" opacity=".07"/>' +
+      '<circle cx="' + [60, 340, 90][b] + '" cy="' + [190, 180, 20][b] + '" r="70" fill="#fff" opacity=".06"/>' +
+      '<g fill="none" stroke="#f2dcae" stroke-width="2" opacity=".35">' + horn + '</g>' +
+      '<rect x="0" y="200" width="400" height="1.5" fill="#f2dcae" opacity=".35"/>' +
+      '<circle cx="200" cy="100" r="58" fill="#fff" opacity=".14"/><circle cx="200" cy="100" r="44" fill="#fff" opacity=".1"/>' +
+      '<g transform="translate(164 64) scale(3)" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">' + paths + '</g>' +
+      '</svg>';
+  }
+
+  /* ---------- Живая погода (Open-Meteo) ---------- */
+  function wKind(code) {
+    if (code === 0 || code === 1) return "clear";
+    if (code >= 95) return "storm";
+    if ((code >= 71 && code <= 77) || code === 85 || code === 86) return "snow";
+    if ((code >= 51 && code <= 67) || (code >= 80 && code <= 82)) return "rain";
+    return "cloudy";
+  }
+  function wIcon(kind, night) {
+    var cloud = '<path d="M7 18a4.5 4.5 0 0 1-.6-9A6.5 6.5 0 0 1 18.5 8.5a4.7 4.7 0 0 1-.3 9.5z" fill="#fff"/>';
+    var small = '<path d="M7 14a4 4 0 0 1-.5-8A6 6 0 0 1 18 6a4 4 0 0 1 0 8z" fill="#fff"/>';
+    var inner = {
+      clear: night ? '<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="#f4efd8"/>'
+        : '<circle cx="12" cy="12" r="5" fill="#ffd166"/><g stroke="#ffd166" stroke-width="2" stroke-linecap="round"><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.4 1.4M17.6 17.6L19 19M5 19l1.4-1.4M17.6 6.4L19 5"/></g>',
+      cloudy: cloud,
+      rain: small + '<g stroke="#8fd8ff" stroke-width="2" stroke-linecap="round"><path d="M8 17l-1 3M12 17l-1 3M16 17l-1 3"/></g>',
+      snow: small + '<g fill="#fff"><circle cx="8" cy="18" r="1.4"/><circle cx="12" cy="20.5" r="1.4"/><circle cx="16" cy="18" r="1.4"/></g>',
+      storm: small + '<path d="M13 14l-3 5h3l-2 4" fill="none" stroke="#ffd166" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>'
+    }[kind];
+    return '<svg class="wi" viewBox="0 0 24 24" aria-hidden="true">' + inner + "</svg>";
+  }
+  function skyLayers(kind, night) {
+    var out = "", i, r = function (n, k) { return ((n * 9301 + k * 49297) % 233280) / 233280; };
+    if (kind === "clear" && !night) out += '<span class="sky-sun"></span>';
+    if (night) { for (i = 0; i < 16; i++) out += '<span class="sky-star" style="left:' + Math.round(r(i, 8) * 100) + "%;top:" + Math.round(r(i, 9) * 55) + "%;animation-delay:-" + (r(i, 10) * 3).toFixed(1) + 's"></span>'; }
+    if (kind === "clear" && night) out += '<span class="sky-moon"></span>';
+    if (kind !== "clear") out += '<span class="sky-cloud c1"></span><span class="sky-cloud c2"></span>';
+    if (kind === "rain" || kind === "storm") for (i = 0; i < 34; i++) out += '<span class="sky-drop" style="left:' + Math.round(r(i, 1) * 100) + "%;animation-duration:" + (0.7 + r(i, 2) * 0.5).toFixed(2) + "s;animation-delay:-" + (r(i, 3) * 1.5).toFixed(2) + 's"></span>';
+    if (kind === "snow") for (i = 0; i < 40; i++) { var z = r(i, 5), sz = 2 + Math.round(z * 5); out += '<span class="sky-flake" style="left:' + Math.round(r(i, 4) * 100) + "%;width:" + sz + "px;height:" + sz + "px;opacity:" + (0.45 + z * 0.5).toFixed(2) + ";animation-duration:" + (12 - z * 6).toFixed(1) + "s;animation-delay:-" + (r(i, 7) * 12).toFixed(1) + 's"></span>'; }
+    if (kind === "storm") out += '<span class="sky-flash"></span>';
+    return '<div class="sky-fx" aria-hidden="true">' + out + "</div>";
+  }
+  function tempColor(t) { return t <= -10 ? "#3f8cf2" : t <= 0 ? "#5fb8f5" : t <= 10 ? "#8fd3a8" : t <= 20 ? "#ffd166" : t <= 30 ? "#ff9f43" : "#f25c3b"; }
+  function renderWeather(w, d) {
+    var c = d.current, hr = d.hourly, dl = d.daily, night = c.is_day === 0, kind = wKind(c.weather_code);
+    var idx = Math.max(0, hr.time.indexOf(String(c.time).slice(0, 13) + ":00"));
+    var hours = "";
+    for (var i = idx; i < idx + 6 && i < hr.time.length; i++) {
+      var hk = wKind(hr.weather_code[i]), p = hr.precipitation_probability ? hr.precipitation_probability[i] : 0;
+      hours += '<span class="wh"><span>' + (i === idx ? T("now") : hr.time[i].slice(11, 13)) + "</span>" + wIcon(hk, hr.is_day[i] === 0) +
+        '<span class="wp">' + ((hk === "rain" || hk === "snow" || hk === "storm") && p >= 10 ? p + "%" : "") + "</span><b>" + deg(hr.temperature_2m[i]) + "</b></span>";
+    }
+    var lo = Math.min.apply(null, dl.temperature_2m_min), hi = Math.max.apply(null, dl.temperature_2m_max), span = hi - lo || 1;
+    var loc = LANG === "ru" ? "ru-RU" : "uz-Latn-UZ";
+    var days = dl.time.map(function (t, k) {
+      var a = dl.temperature_2m_min[k], b = dl.temperature_2m_max[k], dk = wKind(dl.weather_code[k]);
+      var p = dl.precipitation_probability_max ? dl.precipitation_probability_max[k] : 0;
+      var name = k === 0 ? T("todayCap") : new Date(t + "T12:00:00").toLocaleDateString(loc, { weekday: "short" });
+      var bar = '<span class="wbar"><span style="left:' + Math.round((a - lo) / span * 100) + "%;width:" + Math.max(6, Math.round((b - a) / span * 100)) + "%;background:linear-gradient(90deg," + tempColor(a) + "," + tempColor(b) + ')"></span>' +
+        (k === 0 ? '<i style="left:calc(' + Math.round((Math.min(Math.max(c.temperature_2m, a), b) - lo) / span * 100) + '% - 4px)"></i>' : "") + "</span>";
+      return '<div class="wd"><span class="wdn">' + esc(name) + '</span><span class="wdi">' + wIcon(dk, false) + '<span class="wp">' + ((dk === "rain" || dk === "snow" || dk === "storm") && p >= 10 ? p + "%" : "") + "</span></span>" +
+        '<span class="wlo">' + deg(a) + "</span>" + bar + "<span>" + deg(b) + "</span></div>";
+    }).join("");
+    var cond = (WMO_T[LANG] && WMO_T[LANG][c.weather_code]) || WMO[c.weather_code] || "";
+    w.className = "widget weather sky sky-" + kind + (night ? " night" : "");
+    w.innerHTML = skyLayers(kind, night) +
+      '<div class="w-top"><div><span class="w-city">' + T("city") + ' <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 3L3 10.5l7.5 3 3 7.5z" fill="currentColor"/></svg></span><b class="w-temp">' + deg(c.temperature_2m) + "</b></div>" +
+        '<div class="w-cond">' + wIcon(kind, night) + "<span>" + esc(cond) + "</span><span>" + T("maxS") + " " + deg(dl.temperature_2m_max[0]) + "  " + T("minS") + " " + deg(dl.temperature_2m_min[0]) + "</span></div></div>" +
+      '<div class="w-glass w-hours">' + hours + "</div>" +
+      '<details class="w-glass w-week"><summary><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>' + T("days5") + "</summary>" + days + "</details>";
+  }
+  function loadWeather() {
     var w = document.getElementById("wWeather");
-    if (w) {
-      var url = "https://api.open-meteo.com/v1/forecast?latitude=42.46&longitude=59.61&current=temperature_2m,weather_code" +
-        "&daily=weather_code,temperature_2m_max,temperature_2m_min&timezone=Asia%2FTashkent&forecast_days=4";
-      fetch(url).then(function (r) { return r.json(); }).then(function (d) {
-        var c = d.current, dl = d.daily;
-        var days = dl.time.slice(1, 4).map(function (t, k) {
-          var wd = new Date(t + "T12:00:00").toLocaleDateString("ru-RU", { weekday: "short" });
-          return '<span class="w-day"><span>' + esc(wd) + "</span><b>" + deg(dl.temperature_2m_max[k + 1]) + "/" + deg(dl.temperature_2m_min[k + 1]) + "</b></span>";
-        }).join("");
-        w.querySelector(".w-body").outerHTML =
-          '<div class="w-now"><b>' + deg(c.temperature_2m) + '</b><span><span class="small">' + esc(WMO[c.weather_code] || "") + "</span>" +
-          '<span class="small muted">днём ' + deg(dl.temperature_2m_max[0]) + ", ночью " + deg(dl.temperature_2m_min[0]) + "</span></span></div>" +
-          '<div class="w-days">' + days + "</div>";
-      }).catch(function () { w.hidden = true; });
-    }
+    if (!w) return;
+    var url = "https://api.open-meteo.com/v1/forecast?latitude=42.46&longitude=59.61&current=temperature_2m,weather_code,is_day" +
+      "&hourly=temperature_2m,weather_code,precipitation_probability,is_day&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max" +
+      "&timezone=Asia%2FTashkent&forecast_days=5";
+    fetch(url).then(function (r) { return r.json(); }).then(function (d) { if (d && d.current) renderWeather(w, d); else throw 0; })
+      .catch(function () { if (!w.querySelector(".w-top")) w.hidden = true; });
+  }
+
+  /* ---------- Живые курсы ЦБ ---------- */
+  var ratesState = { period: "week", list: null, hist: {}, amount: 100 };
+  function spark(arr, up) {
+    if (!arr || arr.length < 2) return "";
+    var mn = Math.min.apply(null, arr), mx = Math.max.apply(null, arr), sp = mx - mn || 1;
+    var pts = arr.map(function (v, i) { return Math.round(i * 80 / (arr.length - 1)) + "," + (28 - Math.round((v - mn) / sp * 24)); }).join(" ");
+    var base = 28 - Math.round((arr[0] - mn) / sp * 24);
+    return '<svg class="spark" viewBox="0 0 80 30" aria-hidden="true"><line x1="0" y1="' + base + '" x2="80" y2="' + base + '" stroke="#c9cfcf" stroke-dasharray="2 3"/>' +
+      '<polyline points="' + pts + '" fill="none" stroke="' + (up ? "#2ea05a" : "#e0453b") + '" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  }
+  function money(v, d) { return Number(v).toLocaleString("ru-RU", { minimumFractionDigits: d, maximumFractionDigits: d }); }
+  function drawRates() {
+    var rt = document.getElementById("wRates"), list = ratesState.list;
+    if (!rt || !list) return;
+    var hist = ratesState.hist[ratesState.period];
+    var rows = ["USD", "EUR", "RUB", "CNY"].map(function (code, n) {
+      var x = list.find(function (v) { return v.Ccy === code; });
+      if (!x) return "";
+      var h = hist && hist[code], rate = Number(x.Rate);
+      var chg = h && h.length > 1 ? rate - h[0] : Number(x.Diff) || 0, up = chg >= 0;
+      return '<div class="rate" style="animation-delay:' + (n * 0.08).toFixed(2) + 's"><span class="rcode"><b>' + code + "</b><span>" + CUR_NAMES[code][LANGS.indexOf(LANG)] + "</span></span>" +
+        spark(h ? h.concat([rate]) : null, up) +
+        '<span class="rval"><b>' + money(rate, 2) + '</b><span class="pill ' + (up ? "up" : "down") + '">' + (up ? "+" : "−") + money(Math.abs(chg), 2) + "</span></span></div>";
+    }).join("");
+    var usd = list.find(function (v) { return v.Ccy === "USD"; });
+    var per = [["week", T("per7")], ["month", T("perM")], ["year", T("perY")]].map(function (p) {
+      return '<button type="button" data-rperiod="' + p[0] + '"' + (p[0] === ratesState.period ? ' class="on"' : "") + ">" + p[1] + "</button>";
+    }).join("");
+    rt.innerHTML = '<div class="w-head"><b>' + T("rates") + '</b><span class="live"><i></i>' + esc(list[0].Date || "") + "</span></div>" +
+      '<div class="seg">' + per + "</div>" + '<div class="rates-list">' + rows + "</div>" +
+      (usd ? '<label class="conv"><input type="number" min="0" inputmode="decimal" data-conv value="' + ratesState.amount + '" aria-label="USD" /><span>$ =</span><b id="convOut">' + money(ratesState.amount * Number(usd.Rate), 0) + " " + T("sum") + "</b></label>" : "") +
+      '<a class="small w-link" href="#credits">' + T("calcLink") + "</a>";
+  }
+  function loadRateHist(period) {
+    if (!CFG.API_URL || ratesState.hist[period]) return;
+    fetch(CFG.API_URL + "?sheet=rateshist&period=" + period).then(function (r) { return r.json(); }).then(function (h) {
+      if (h && h.USD && h.USD.length) { ratesState.hist[period] = h; drawRates(); }
+    }).catch(function () {});
+  }
+  function loadRates() {
     var rt = document.getElementById("wRates");
-    if (rt) {
-      var src = CFG.API_URL ? CFG.API_URL + "?sheet=rates" : "https://cbu.uz/ru/arkhiv-kursov-valyut/json/";
-      var names = { USD: "Доллар", EUR: "Евро", RUB: "Рубль", CNY: "Юань", KZT: "Тенге" };
-      fetch(src).then(function (r) { return r.json(); }).then(function (list) {
-        if (!Array.isArray(list) || !list.length) throw new Error("no rates");
-        var rows = ["USD", "EUR", "RUB", "CNY"].map(function (code) {
-          var x = list.find(function (v) { return v.Ccy === code; });
-          if (!x) return "";
-          var diff = Number(x.Diff) || 0;
-          return '<div class="rate"><b class="rc">' + code + '</b><span class="rn">' + names[code] + '</span><b class="rv">' +
-            Number(x.Rate).toLocaleString("ru-RU", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + "</b>" +
-            '<span class="rd ' + (diff >= 0 ? "up" : "down") + '">' + (diff >= 0 ? "▲" : "▼") + " " + Math.abs(diff).toLocaleString("ru-RU", { maximumFractionDigits: 2 }) + "</span></div>";
-        }).join("");
-        rt.querySelector(".w-head span").textContent = "на " + esc(list[0].Date || "") + ", сум";
-        rt.querySelector(".w-body").outerHTML = '<div class="rates-list">' + rows + "</div>";
-      }).catch(function () { rt.querySelector(".w-body").textContent = "Курсы временно недоступны. Смотрите на cbu.uz"; });
-    }
+    if (!rt) return;
+    if (ratesState.list) drawRates();
+    var src = CFG.API_URL ? CFG.API_URL + "?sheet=rates" : "https://cbu.uz/ru/arkhiv-kursov-valyut/json/";
+    fetch(src).then(function (r) { return r.json(); }).then(function (list) {
+      if (!Array.isArray(list) || !list.length) throw new Error("no rates");
+      ratesState.list = list; drawRates(); loadRateHist(ratesState.period);
+    }).catch(function () { if (!ratesState.list) rt.querySelector(".w-body").textContent = T("ratesErr"); });
+  }
+  function loadWidgets() {
+    loadWeather(); loadRates();
+    clearInterval(loadWidgets.t);
+    if (document.getElementById("wWeather")) loadWidgets.t = setInterval(function () { loadWeather(); loadRates(); }, 15 * 60 * 1000);
   }
 
   function newsCard(n) {
     var ci = catInfo(n.category);
     var cover = safeUrl(n.image)
       ? '<div class="cover"><img src="' + esc(n.image) + '" alt="" loading="lazy" /></div>'
-      : '<div class="cover c-' + ci[0] + '">' + svg(ci[1]) + "</div>";
+      : '<div class="cover auto">' + autoCover(n) + "</div>";
     return '<a class="card news-card" href="#news/' + encodeURIComponent(n.id) + '">' + cover +
       '<span class="news-meta" style="color:var(--' + ci[0] + ')">' + esc(n.category) + " · " + fmtDate(n.date) + "</span>" +
       "<h3 style='margin:0'>" + esc(n.title) + '</h3><span class="muted small">' + esc(n.summary) + "</span></a>";
@@ -340,7 +552,7 @@
           '<div class="page-head"><a class="icon-btn" href="#news" aria-label="Ко всем новостям">' + svg("back") + "</a>" +
           tagHtml(n.category) + "<span class='muted small'>" + esc(placeLabel(n.district)) + " · " + fmtDate(n.date) + "</span></div>" +
           "<h1>" + esc(n.title) + "</h1>" +
-          (safeUrl(n.image) ? '<img src="' + esc(n.image) + '" alt="" style="border-radius:16px;margin:12px 0" />' : "") +
+          (safeUrl(n.image) ? '<img src="' + esc(n.image) + '" alt="" style="border-radius:16px;margin:12px 0" />' : '<div class="cover auto article-cover">' + autoCover(n) + "</div>") +
           '<div class="body">' + String(n.body || n.summary || "").split("\n").map(function (p) { return "<p>" + esc(p) + "</p>"; }).join("") + "</div>" +
           '<div class="notice teal">Источник: <b>' + esc(n.source || "Imkon") + "</b>" +
             (safeUrl(n.link) ? ' · <a href="' + esc(n.link) + '" target="_blank" rel="noopener">читать полностью на сайте источника</a>' : "") + "</div>" +
@@ -757,7 +969,7 @@
     clearInterval(slider.timer);
     var go = function () { window.ImkonAdmin.mount(app); window.scrollTo(0, 0); };
     if (window.ImkonAdmin) return go();
-    app.innerHTML = '<div class="loader">Загрузка…</div>';
+    app.innerHTML = '<div class="loader">' + T("loading") + '</div>';
     var s = document.createElement("script");
     s.src = "admin.js?v=2"; s.onload = go;
     s.onerror = function () { app.innerHTML = '<div class="empty">Не удалось загрузить админ-панель.</div>'; };
@@ -793,6 +1005,8 @@
   document.addEventListener("click", function (e) {
     var t = e.target.closest("button, a");
     if (!t) return;
+    if (t.dataset.lang) { e.preventDefault(); setLang(t.dataset.lang); return; }
+    if (t.dataset.rperiod) { ratesState.period = t.dataset.rperiod; drawRates(); loadRateHist(ratesState.period); return; }
     if (t.dataset.slide) { e.preventDefault(); clearInterval(slider.timer); goSlide(slider.i + Number(t.dataset.slide)); }
     else if (t.dataset.dot !== undefined) { e.preventDefault(); clearInterval(slider.timer); goSlide(Number(t.dataset.dot)); }
     else if (t.dataset.newscat) { viewNews.cat = t.dataset.newscat; render(); }
@@ -830,6 +1044,11 @@
       document.getElementById("v-rate").textContent = calc.rate + "% годовых";
       document.getElementById("calcResult").innerHTML = calcResultHtml();
     }
+    if (t.dataset.conv !== undefined) {
+      ratesState.amount = Number(t.value) || 0;
+      var u = ratesState.list && ratesState.list.find(function (v) { return v.Ccy === "USD"; }), o = document.getElementById("convOut");
+      if (u && o) o.textContent = money(ratesState.amount * Number(u.Rate), 0) + " " + T("sum");
+    }
     if (t.id === "q") { clearTimeout(runSearch._t); var v = t.value; runSearch._t = setTimeout(function () { runSearch(v); }, 250); }
   });
 
@@ -854,6 +1073,7 @@
   });
 
   window.addEventListener("hashchange", render);
+  applyLang();
   render();
 
   if ("serviceWorker" in navigator && location.protocol === "https:") {

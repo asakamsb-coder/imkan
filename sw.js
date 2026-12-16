@@ -1,5 +1,5 @@
 /* Офлайн-кэш: сайт открывается даже без интернета (последняя загруженная версия). */
-const CACHE = "imkon-v1";
+const CACHE = "imkon-v2";
 const CORE = ["/", "/index.html", "/styles.css", "/app.js", "/config.js", "/assets/logo.svg"];
 
 self.addEventListener("install", (e) => {

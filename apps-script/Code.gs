@@ -31,6 +31,7 @@ var INBOX = {
 function doGet(e) {
   var name = (e && e.parameter && e.parameter.sheet) || '';
   if (name === 'rates') return json_(rates_());
+  if (name === 'rateshist') return json_(rateHist_(e.parameter.period));
   if (!PUBLIC_SHEETS[name]) return json_({ error: 'unknown sheet' });
 
   var cache = CacheService.getScriptCache();
@@ -123,7 +124,7 @@ function setup() {
 
 /** Сбросить кэш вручную (если правки в таблице не появились на сайте). */
 function clearCache() {
-  CacheService.getScriptCache().removeAll(Object.keys(PUBLIC_SHEETS).map(function (n) { return 'sheet:' + n; }).concat(['rates']));
+  CacheService.getScriptCache().removeAll(Object.keys(PUBLIC_SHEETS).map(function (n) { return 'sheet:' + n; }).concat(['rates', 'rh:week', 'rh:month', 'rh:year']));
 }
 
 /** Сбрасывать кэш при каждой правке таблицы — установите триггер «При изменении» на эту функцию. */
@@ -340,6 +341,30 @@ function readFeed_(url) {
 
 
 /* Курсы валют Центрального банка (cbu.uz), кэш на 1 час. */
+// История курсов ЦБ для мини-графиков: 7 дней, месяц или год (кэш 6 часов)
+function rateHist_(period) {
+  period = { week: 'week', month: 'month', year: 'year' }[period] || 'week';
+  var cache = CacheService.getScriptCache(), key = 'rh:' + period;
+  var hit = cache.get(key);
+  if (hit) return JSON.parse(hit);
+  var steps = { week: [7, 1], month: [10, 3], year: [12, 30] }[period];
+  var tz = 'Asia/Tashkent', urls = [];
+  for (var i = steps[0]; i >= 1; i--) {
+    var d = new Date(Date.now() - i * steps[1] * 86400000);
+    urls.push({ url: 'https://cbu.uz/ru/arkhiv-kursov-valyut/json/all/' + Utilities.formatDate(d, tz, 'yyyy-MM-dd') + '/', muteHttpExceptions: true });
+  }
+  var out = { USD: [], EUR: [], RUB: [], CNY: [] };
+  try {
+    UrlFetchApp.fetchAll(urls).forEach(function (r) {
+      if (r.getResponseCode() !== 200) return;
+      var list = JSON.parse(r.getContentText());
+      list.forEach(function (x) { if (out[x.Ccy]) out[x.Ccy].push(Number(x.Rate)); });
+    });
+  } catch (err) { return {}; }
+  if (out.USD.length) cache.put(key, JSON.stringify(out), 21600);
+  return out;
+}
+
 function rates_() {
   var cache = CacheService.getScriptCache();
   var hit = cache.get('rates');
