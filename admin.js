@@ -89,7 +89,8 @@
             '<span class="txt"><b>' + esc(s.title || "Без заголовка") + '</b><span>' + esc(s.tag || "") + (s.end ? " · до " + fmtD(s.end) : "") + "</span></span>" +
             '<span class="adm-state ' + st[1] + '">' + st[0] + "</span></button>" +
             '<span class="adm-order"><button aria-label="Выше" data-adm-move="' + i + ':-1"' + (i ? "" : " disabled") + '>▲</button><button aria-label="Ниже" data-adm-move="' + i + ':1"' + (i < S.slides.length - 1 ? "" : " disabled") + ">▼</button></span></div>";
-        }).join("") : '<p class="muted">Слайдов пока нет.</p>') + "</div>" +
+        }).join("") : '<div class="stack"><p class="muted" style="margin:0">Слайдов в таблице пока нет. Сейчас на сайте показываются 5 стартовых слайдов.</p>' +
+          '<button class="btn btn-primary" data-adm="import-slides">Перенести 5 стартовых слайдов сюда</button></div>') + "</div>" +
         '<div class="card adm-edit">' + (cur ? slideForm(cur) : '<p class="muted">Выберите слайд слева или добавьте новый.</p>') + "</div>" +
       "</div>";
   }
@@ -248,6 +249,17 @@
     }
     if (d.admLang) { syncForm(); S.lang = d.admLang; render(); return; }
     if (d.admClear) { syncForm(); S.slides[S.sel][d.admClear] = ""; render(); return; }
+    if (d.adm === "import-slides") {
+      busy(true); toast("Переношу слайды…");
+      fetch("data/slides.json").then(function (r) { return r.json(); }).then(function (list) {
+        return list.reduce(function (p, s, i) {
+          var rec = Object.assign({}, s, { id: "s" + (i + 1), published: "да" });
+          return p.then(function () { return api("save", { sheet: "slides", data: rec }); });
+        }, Promise.resolve());
+      }).then(function () { toast("Готово: 5 слайдов в таблице. Теперь их можно менять"); S.sel = 0; return loadAll(); })
+        .catch(function (er) { toast(er.message); busy(false); });
+      return;
+    }
     if (d.adm === "add-slide") {
       syncForm();
       var max = S.slides.reduce(function (m, s) { return Math.max(m, Number(s.order) || 0); }, 0);
