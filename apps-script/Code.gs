@@ -11,7 +11,7 @@
 
 // Листы, которые сайт может читать (всё остальное — закрыто).
 var PUBLIC_SHEETS = {
-  news:      ['id', 'date', 'category', 'district', 'title', 'summary', 'body', 'source', 'link', 'image', 'pinned', 'digest', 'published', 'lang'],
+  news:      ['id', 'date', 'category', 'district', 'title', 'summary', 'body', 'source', 'link', 'image', 'pinned', 'digest', 'published', 'lang', 'image_credit'],
   offers:    ['id', 'bank', 'color', 'type', 'rate', 'term_max', 'amount_max', 'features', 'link', 'published'],
   questions: ['id', 'date', 'author', 'topic', 'question', 'answer', 'answered_by', 'published'],
   clinics:   ['id', 'district', 'type', 'name', 'address', 'phone', 'hours', 'map', 'published'],
@@ -233,6 +233,7 @@ function collectNews() {
             district: s.district || 'Каракалпакстан', title: it.title.slice(0, 200), summary: it.summary.slice(0, 300), body: '',
             source: s.name, link: it.link, image: it.image || '', pinned: '', digest: '', published: '', lang: it.lang
           };
+          if (!rec.image) addPhoto_(rec, it.ruText || it.title, 'jk' + it.post);   // одно фото на все три языка новости
           news.appendRow(head.map(function (h) { return rec[h] == null ? '' : rec[h]; }));
           known[it.link] = true; added++;
         });
@@ -252,12 +253,13 @@ function collectNews() {
         var lang = detectLang_(it.title + ' ' + it.summary);
         if (lang === 'uz') { it.title = uzLatin_(it.title); it.summary = uzLatin_(it.summary); }
         var rec = {
-          lang: lang,
+          lang: lang, image_credit: '',
           id: 'a' + Utilities.getUuid().slice(0, 8), date: it.date || new Date(), category: cat,
           district: s.district || 'Весь регион', title: it.title.slice(0, 200),
           summary: it.summary.slice(0, 300), body: '', source: s.name, link: it.link,
           image: '', pinned: '', digest: '', published: '' // черновик
         };
+        if (!rec.image) addPhoto_(rec, rec.title, rec.id);
         news.appendRow(head.map(function (h) { return rec[h] == null ? '' : rec[h]; }));
         known[it.link] = true; added++;
       });
@@ -297,6 +299,8 @@ function onOpen() {
   SpreadsheetApp.getUi().createMenu('Imkon')
     .addItem('Собрать новости сейчас', 'collectNewsMenu_')
     .addItem('Загрузить стартовые новости с сайта', 'importStarterNews')
+    .addItem('Подобрать фото к новостям', 'fillNewsPhotosMenu_')
+    .addItem('Ключ Pexels (фото к новостям)', 'setPexelsKey')
     .addItem('Обновить сайт (сбросить кэш)', 'clearCache')
     .addSeparator()
     .addItem('Задать пароль админ-панели', 'setAdminPassword')
@@ -402,6 +406,88 @@ function detectLang_(t) {
   var cyr = (t.match(/[а-яё]/gi) || []).length, lat = (t.match(/[a-z]/gi) || []).length;
   if (cyr >= lat) return /[ўқғҳЎҚҒҲ]/.test(t) ? 'uz' : 'ru';
   return 'uz';
+}
+
+/* ---------- Фото к новостям из бесплатного фотобанка Pexels ---------- */
+// Ключ хранится только на сервере (Свойства скрипта → PEXELS_KEY). Меню: Imkon → Ключ Pexels.
+var PHOTO_TOPICS = [
+  [/погод|снег|мороз|жара|ob-havo|qor |sovuq|hawa/i, 'snow winter city'],
+  [/врач|больниц|поликлин|здоров|медиц|лечен|вакцин|аптек|пациент|shifokor|kasalxona|tibbiy|shıpaker|emlew/i, 'doctor hospital'],
+  [/школ|университ|вуз|студент|образован|учител|абитуриент|maktab|universitet|talaba|ta.lim|oqıw/i, 'students university classroom'],
+  [/банк|кредит|доллар|курс валют|ипотек|налог|бюджет|инвест|пенси|bank|kredit|soliq|investitsiya|pensiya/i, 'bank money finance'],
+  [/транспорт|дорог|автобус|поезд|авиа|рейс|аэропорт|avtobus|poyezd|aeroport/i, 'road transport bus'],
+  [/хлоп|пшениц|урож|сельск|фермер|paxta|bug.doy|hosil|fermer/i, 'cotton field farming'],
+  [/арал|водо|воды|эколог|климат|orol|ekolog|aral/i, 'desert lake water ecology'],
+  [/работ|ваканс|занятост|зарплат|vakansiya|maosh|bandlik|jumıs/i, 'office workers job'],
+  [/стартап|цифров|\bit\b|интернет|приложени|онлайн|raqamli|internet|startap|tech/i, 'laptop technology startup'],
+  [/газ|электр|коммунал|тариф|энерг|gaz|elektr|energ/i, 'power lines energy'],
+  [/спорт|футбол|чемпион|олимп|турнир|sport|futbol|turnir/i, 'sport stadium'],
+  [/культур|музей|театр|фестивал|концерт|праздн|madaniyat|muzey|festival|bayram/i, 'museum art culture'],
+  [/пожар|мчс|дтп|полиц|безопас|мошенн|xavfsiz|firibgar/i, 'police safety'],
+  [/президент|мирзи|саммит|визит|переговор|посол|встреч|prezident|sammit|tashrif/i, 'conference meeting flags'],
+  [/закон|постановлен|указ|министерств|хокимият|кенес|депутат|qonun|qaror|vazirlik|keńes/i, 'government building parliament']
+];
+var PHOTO_BY_CAT = { 'Здоровье': 'doctor hospital', 'Экономика': 'business finance', 'Махалля': 'neighborhood community', 'Обучение': 'students classroom',
+  'Льготы': 'family support', 'Работа': 'office workers', 'Коммунальные': 'power lines energy', 'Безопасность': 'police safety', 'Транспорт': 'road transport', 'Культура': 'museum art' };
+function photoQuery_(text, category) {
+  for (var i = 0; i < PHOTO_TOPICS.length; i++) if (PHOTO_TOPICS[i][0].test(text)) return PHOTO_TOPICS[i][1];
+  return PHOTO_BY_CAT[category] || 'uzbekistan city';
+}
+function seedOf_(s) { var h = 0; s = String(s); for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0; return Math.abs(h); }
+function pexelsPhoto_(query, seed) {
+  var key = PropertiesService.getScriptProperties().getProperty('PEXELS_KEY');
+  if (!key) return null;
+  var cache = CacheService.getScriptCache(), ck = 'px:' + query, list = null, hit = cache.get(ck);
+  if (hit) list = JSON.parse(hit);
+  else {
+    var r = UrlFetchApp.fetch('https://api.pexels.com/v1/search?per_page=30&orientation=landscape&query=' + encodeURIComponent(query),
+      { headers: { Authorization: key }, muteHttpExceptions: true });
+    if (r.getResponseCode() !== 200) return null;
+    list = (JSON.parse(r.getContentText()).photos || []).map(function (p) { return { url: p.src.landscape, credit: p.photographer + ' / Pexels', link: p.url }; });
+    cache.put(ck, JSON.stringify(list), 21600);
+  }
+  return list.length ? list[seed % list.length] : null;
+}
+function addPhoto_(rec, text, seedKey) {
+  try {
+    var p = pexelsPhoto_(photoQuery_(String(text || rec.title) + ' ' + (rec.summary || ''), rec.category), seedOf_(seedKey || rec.id || rec.title));
+    if (p) { rec.image = p.url; rec.image_credit = p.credit; }
+  } catch (e) {}
+  return rec;
+}
+/** Подобрать фото всем новостям без фото (меню и кнопка в админке). */
+function fillNewsPhotos() {
+  var sh = sheet_('news', PUBLIC_SHEETS.news), head = ensureCols_(sh, PUBLIC_SHEETS.news);
+  if (sh.getLastRow() < 2) return 0;
+  var data = sh.getRange(2, 1, sh.getLastRow() - 1, head.length).getValues(), n = 0;
+  var col = function (k) { return head.indexOf(k); };
+  data.forEach(function (row, i) {
+    if (String(row[col('image')]).trim()) return;
+    var rec = { id: row[col('id')], title: row[col('title')], summary: row[col('summary')], category: row[col('category')] };
+    var seed = String(rec.id).replace(/-(ru|qq|uz)$/, '');   // три языка одной новости — одно фото
+    addPhoto_(rec, rec.title, seed);
+    if (!rec.image) return;
+    sh.getRange(i + 2, col('image') + 1).setValue(rec.image);
+    sh.getRange(i + 2, col('image_credit') + 1).setValue(rec.image_credit);
+    n++;
+  });
+  clearCache();
+  return n;
+}
+function fillNewsPhotosMenu_() {
+  if (!PropertiesService.getScriptProperties().getProperty('PEXELS_KEY')) { SpreadsheetApp.getUi().alert('Сначала задайте ключ: меню Imkon → Ключ Pexels.'); return; }
+  SpreadsheetApp.getUi().alert('Подобрано фото: ' + fillNewsPhotos());
+}
+function setPexelsKey() {
+  var ui = SpreadsheetApp.getUi();
+  var r = ui.prompt('Ключ Pexels', 'Вставьте API-ключ с pexels.com/api (хранится только на сервере):', ui.ButtonSet.OK_CANCEL);
+  if (r.getSelectedButton() !== ui.Button.OK) return;
+  var key = r.getResponseText().trim();
+  if (!key) return;
+  var test = UrlFetchApp.fetch('https://api.pexels.com/v1/search?per_page=1&query=nature', { headers: { Authorization: key }, muteHttpExceptions: true });
+  if (test.getResponseCode() !== 200) { ui.alert('Ключ не подошёл (ответ ' + test.getResponseCode() + '). Проверьте и попробуйте ещё раз.'); return; }
+  PropertiesService.getScriptProperties().setProperty('PEXELS_KEY', key);
+  ui.alert('Ключ сохранён. Теперь новые новости будут приходить с фото. Для старых: Imkon → Подобрать фото к новостям.');
 }
 
 function readFeed_(url) {
@@ -571,6 +657,15 @@ function admin_(d) {
     }
     case 'collect':
       return { ok: true, result: collectNews() };
+    case 'photo': {   // подобрать фото из Pexels для формы новости; n — номер варианта
+      var q = photoQuery_(String(d.text || ''), String(d.category || ''));
+      var p = pexelsPhoto_(q, seedOf_(String(d.text || '')) + Number(d.n || 0));
+      if (!PropertiesService.getScriptProperties().getProperty('PEXELS_KEY')) return { ok: false, error: 'Ключ Pexels не задан: в таблице меню Imkon → Ключ Pexels' };
+      return p ? { ok: true, url: p.url, credit: p.credit } : { ok: false, error: 'Фото не найдено' };
+    }
+    case 'fillphotos':
+      if (!PropertiesService.getScriptProperties().getProperty('PEXELS_KEY')) return { ok: false, error: 'Ключ Pexels не задан: в таблице меню Imkon → Ключ Pexels' };
+      return { ok: true, filled: fillNewsPhotos() };
     default:
       return { ok: false, error: 'action' };
   }

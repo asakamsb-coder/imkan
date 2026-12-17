@@ -644,7 +644,9 @@
           '<div class="page-head"><a class="icon-btn" href="#news" aria-label="Ко всем новостям">' + svg("back") + "</a>" +
           tagHtml(n.category) + "<span class='muted small'>" + esc(placeLabel(n.district)) + " · " + fmtDate(n.date) + "</span></div>" +
           "<h1>" + esc(n.title) + "</h1>" +
-          (safeUrl(n.image) ? '<img src="' + esc(n.image) + '" alt="" style="border-radius:16px;margin:12px 0" />' : '<div class="cover auto article-cover">' + autoCover(n) + "</div>") +
+          (safeUrl(n.image) ? '<img src="' + esc(n.image) + '" alt="" style="border-radius:16px;margin:12px 0 4px" />' +
+            (n.image_credit ? '<div class="small muted" style="margin-bottom:12px">Фото: <a href="https://www.pexels.com" target="_blank" rel="noopener">' + esc(n.image_credit) + "</a></div>" : "")
+            : '<div class="cover auto article-cover">' + autoCover(n) + "</div>") +
           '<div class="body">' + String(n.body || n.summary || "").split("\n").map(function (p) { return "<p>" + esc(p) + "</p>"; }).join("") + "</div>" +
           '<div class="notice teal">Источник: <b>' + esc(n.source || "Imkon") + "</b>" +
             (safeUrl(n.link) ? ' · <a href="' + esc(n.link) + '" target="_blank" rel="noopener">читать полностью на сайте источника</a>' : "") + "</div>" +
@@ -1063,7 +1065,7 @@
     if (window.ImkonAdmin) return go();
     app.innerHTML = '<div class="loader">' + T("loading") + '</div>';
     var s = document.createElement("script");
-    s.src = "admin.js?v=4"; s.onload = go;
+    s.src = "admin.js?v=5"; s.onload = go;
     s.onerror = function () { app.innerHTML = '<div class="empty">Не удалось загрузить админ-панель.</div>'; };
     document.head.appendChild(s);
   }

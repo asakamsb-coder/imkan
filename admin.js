@@ -176,7 +176,7 @@
     var shown = S.newsFilter === "draft" ? drafts : pub;
     return '<div class="adm-head"><div><h1>Новости</h1><p class="muted small">Черновики собираются автоматически каждый понедельник. Проверьте и опубликуйте нужные.' +
         (S.updatedAt ? " Список обновлён в " + S.updatedAt + "." : "") + '</p></div>' +
-      '<div class="btn-row" style="flex:none"><button class="btn btn-soft adm-refresh" data-adm="refresh" title="Загрузить свежий список из таблицы"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5"/></svg>Обновить</button><button class="btn btn-soft" data-adm="collect">Собрать новости сейчас</button><button class="btn btn-primary" data-adm="add-news">+ Новость</button></div></div>' +
+      '<div class="btn-row" style="flex:none"><button class="btn btn-soft adm-refresh" data-adm="refresh" title="Загрузить свежий список из таблицы"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5"/></svg>Обновить</button><button class="btn btn-soft" data-adm="fill-photos" title="Подобрать фото из фотобанка всем новостям без фото">Фото ко всем</button><button class="btn btn-soft" data-adm="collect">Собрать новости сейчас</button><button class="btn btn-primary" data-adm="add-news">+ Новость</button></div></div>' +
       '<div class="chips"><button class="chip' + (S.newsFilter === "draft" ? " active" : "") + '" data-adm-nf="draft">Черновики (' + drafts.length + ')</button>' +
       '<button class="chip' + (S.newsFilter === "pub" ? " active" : "") + '" data-adm-nf="pub">Опубликованные (' + pub.length + ")</button></div>" +
       (S.newsEdit ? newsForm(S.newsEdit) : "") +
@@ -206,11 +206,32 @@
       '<div class="row"><div class="field" style="margin:0"><label>Источник</label><input name="source" value="' + esc(n.source) + '" placeholder="Минздрав, Kun.uz…" /></div>' +
       '<div class="field" style="margin:0"><label>Ссылка на источник</label><input name="link" type="url" value="' + esc(n.link) + '" placeholder="https://…" /></div></div>' +
       '<div class="row"><div class="field" style="margin:0"><label>Дата</label><input type="date" name="date" value="' + esc(String(n.date || today()).slice(0, 10)) + '" /></div>' +
-      '<div class="field" style="margin:0"><label>Фото (ссылка, необязательно)</label><input name="image" value="' + esc(n.image) + '" placeholder="https://…" /></div></div>' +
+      "</div>" +
+      newsPhotoBox(n) +
       '<div class="field" style="margin:0"><label>Язык новости — на какой версии сайта показывать</label><select name="lang">' +
         [["", "Определить автоматически"], ["ru", "Русский (RU)"], ["qq", "Каракалпакский (QQ)"], ["uz", "Узбекский (UZ)"]].map(function (o) { return '<option value="' + o[0] + '"' + (o[0] === String(n.lang || "") ? " selected" : "") + ">" + o[1] + "</option>"; }).join("") +
       "</select></div>" +
       '<div class="adm-actions"><button class="btn btn-primary">Сохранить</button><button type="button" class="btn btn-soft" data-adm="cancel-news">Отмена</button></div></form>';
+  }
+
+  // Фото новости: своё (файл или камера) или подбор из фотобанка Pexels
+  function newsPhotoBox(n) {
+    var ok = n.image && /^https?:\/\//.test(n.image);
+    return '<div class="adm-photo wide"><span class="small" style="font-weight:700">Фото новости</span>' +
+      '<div class="adm-photo-prev">' + (ok ? '<img src="' + esc(n.image) + '" alt="" />' : '<span class="small muted">Фото нет — на сайте будет обложка с орнаментом по теме</span>') + "</div>" +
+      (n.image_credit ? '<span class="small muted">Фото: ' + esc(n.image_credit) + "</span>" : "") +
+      '<div class="btn-row">' +
+        '<label class="btn btn-soft adm-file">Загрузить своё<input type="file" accept="image/jpeg,image/png,image/webp" data-news-upload="1" /></label>' +
+        '<label class="btn btn-soft adm-file adm-cam">Сделать фото<input type="file" accept="image/*" capture="environment" data-news-upload="1" /></label>' +
+        '<button type="button" class="btn btn-soft" data-adm="news-pexels">' + (n.image_credit ? "Другое фото" : "Подобрать из фотобанка") + "</button>" +
+        (n.image ? '<button type="button" class="btn adm-link" data-adm="news-photo-clear">Убрать</button>' : "") +
+      "</div></div>";
+  }
+  // Сохраняет введённый текст формы новости перед перерисовкой
+  function syncNewsForm() {
+    var f = root.querySelector('form[data-adm="save-news"]');
+    if (!f || !S.newsEdit) return;
+    ["title", "summary", "body", "category", "district", "source", "link", "date", "lang"].forEach(function (k) { if (f.elements[k]) S.newsEdit[k] = f.elements[k].value.trim(); });
   }
 
   /* ---------- заявки ---------- */
@@ -295,6 +316,23 @@
     if (d.admNf) { S.newsFilter = d.admNf; render(); return; }
     if (d.adm === "add-news") { S.newsEdit = { date: today(), district: "Весь Узбекистан" }; render(); return; }
     if (d.adm === "cancel-news") { S.newsEdit = null; render(); return; }
+    if (d.adm === "news-photo-clear") { syncNewsForm(); S.newsEdit.image = ""; S.newsEdit.image_credit = ""; render(); return; }
+    if (d.adm === "news-pexels") {
+      syncNewsForm();
+      var ne = S.newsEdit; ne._px = (ne._px || 0) + (ne.image_credit ? 1 : 0);
+      busy(true); toast("Подбираю фото…");
+      api("photo", { text: (ne.title || "") + " " + (ne.summary || ""), category: ne.category, n: ne._px })
+        .then(function (r) { ne.image = r.url; ne.image_credit = r.credit; toast("Фото подобрано. Нажмите «Сохранить»"); })
+        .catch(function (er) { toast(er.message); })
+        .then(function () { busy(false); render(); });
+      return;
+    }
+    if (d.adm === "fill-photos") {
+      busy(true); toast("Подбираю фото к новостям без фото…");
+      api("fillphotos", {}).then(function (r) { toast("Подобрано фото: " + r.filled); return loadAll(); })
+        .catch(function (er) { toast(er.message); busy(false); });
+      return;
+    }
     if (d.adm === "refresh") {
       var before = S.news.filter(function (x) { return !yes(x.published); }).length;
       loadAll().then(function () {
@@ -341,6 +379,17 @@
       c.style.display = t.value === "__custom" ? "" : "none";
       if (t.value === "__custom") c.focus();
     }
+    if (t.dataset.newsUpload) {
+      var nf = t.files && t.files[0];
+      if (!nf) return;
+      syncNewsForm(); busy(true); toast("Сжимаю и загружаю фото…");
+      resize(nf, 1600, 1600)
+        .then(function (b64) { return api("upload", { name: "news-" + Date.now() + ".jpg", mime: "image/jpeg", data: b64 }); })
+        .then(function (r) { S.newsEdit.image = r.url; S.newsEdit.image_credit = ""; toast("Фото загружено. Нажмите «Сохранить»"); })
+        .catch(function (er) { toast(er.message); })
+        .then(function () { busy(false); render(); });
+      return;
+    }
     if (t.dataset.admUpload) {
       var file = t.files && t.files[0];
       if (!file) return;
@@ -379,7 +428,7 @@
     }
     if (f.dataset.adm === "save-news") {
       var n = Object.assign({}, S.newsEdit);
-      ["title", "summary", "body", "category", "district", "source", "link", "date", "image", "lang"].forEach(function (k) { n[k] = f.elements[k].value.trim(); });
+      ["title", "summary", "body", "category", "district", "source", "link", "date", "lang"].forEach(function (k) { n[k] = f.elements[k].value.trim(); });
       if (n.link && !/^https?:\/\//.test(n.link)) { toast("Ссылка должна начинаться с https://"); return; }
       var row = n._row; delete n._row;
       busy(true);
