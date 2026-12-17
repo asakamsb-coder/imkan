@@ -232,7 +232,9 @@
   /* ---------- Данные: Google Таблица через Apps Script или файлы /data ---------- */
   var SHEETS = { news: 1, offers: 1, questions: 1, clinics: 1, places: 1, events: 1, slides: 1 };
   function load(name) {
-    if (cache[name]) return Promise.resolve(cache[name]);
+    // новости всегда фильтруются по текущему языку — и при первой загрузке, и из памяти
+    var byLangIfNews = function (d) { return name === "news" ? byLang(d) : d; };
+    if (cache[name]) return Promise.resolve(cache[name]).then(byLangIfNews);
     var fromFile = function () {
       return fetch("data/" + name + ".json").then(function (r) {
         if (!r.ok) throw new Error(r.status);
@@ -245,7 +247,7 @@
           .then(function (d) { if (!Array.isArray(d) || !d.length) throw new Error("empty"); return d; }) // пустой лист — берём примеры из /data
           .catch(fromFile)
       : fromFile();
-    return p.then(function (d) { cache[name] = d; return d; }).then(function (d) { return name === "news" ? byLang(d) : d; });
+    return p.then(function (d) { cache[name] = d; return d; }).then(byLangIfNews);
   }
 
   function send(type, data) {
