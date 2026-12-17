@@ -80,7 +80,9 @@
 
   /* ---------- Языки: ru / qq / uz ---------- */
   var LANGS = ["ru", "qq", "uz"];
-  var LANG = (function () { try { var v = localStorage.getItem("imkon:lang"); return LANGS.indexOf(v) >= 0 ? v : "ru"; } catch (e) { return "ru"; } })();
+  // Язык по умолчанию — узбекский; если посетитель выбрал другой, запоминаем его выбор
+  var DEFAULT_LANG = "uz";
+  var LANG = (function () { try { var v = localStorage.getItem("imkon:lang"); return LANGS.indexOf(v) >= 0 ? v : DEFAULT_LANG; } catch (e) { return DEFAULT_LANG; } })();
   var DICT = {
     home: ["Главная", "Bas bet", "Bosh sahifa"], news: ["Новости", "Jańalıqlar", "Yangiliklar"],
     health: ["Здоровье", "Densawlıq", "Sog‘liq"], learn: ["Обучение", "Oqıw", "Ta’lim"],
