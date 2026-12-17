@@ -180,6 +180,7 @@
     [/^от ([\d.,]+)%$/, function (m) { return [m[1] + "% ten", m[1] + "% dan"]; }],
     [/^([\d\s ,]+) млрд$/, function (m) { return [m[1] + " mlrd", m[1] + " mlrd"]; }],
     [/^([\d\s ,]+) млн$/, function (m) { return [m[1] + " mln", m[1] + " mln"]; }],
+    [/^(\d+) учреждений$/, function (m) { return [m[1] + " mákeme", m[1] + " ta muassasa"]; }],
     [/^(\d+) шт\.$/, function (m) { return [m[1] + " dana", m[1] + " ta"]; }],
     [/^Ставка ([\d.,]+)% подставлена в калькулятор$/, function (m) { return [m[1] + "% stavka kalkulyatorǵa qoyıldı", m[1] + "% stavka kalkulyatorga qo‘yildi"]; }]
   ];
@@ -745,64 +746,218 @@
   }
 
   /* ---------- Здоровье и льготы ---------- */
+  var HKINDS = [["all", "Все"], ["family", "Семейные поликлиники"], ["rep", "Республиканские центры"], ["child", "Детские"], ["district", "Районные медобъединения"]];
+  var HKIND_TAG = { family: ["Семейная поликлиника", "teal"], rep: ["Республиканский центр", "red"], child: ["Детская медицина", "ochre"], district: ["Медобъединение района", "terra"] };
+  var HICON = {
+    sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M5 19l1.5-1.5M17.5 6.5L19 5"/>',
+    heart: '<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>',
+    shield: '<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/>',
+    bus: '<rect x="4" y="3" width="16" height="15" rx="3"/><path d="M4 11h16M8 21v-3M16 21v-3"/>',
+    home: '<path d="M3 11l9-7 9 7v9H3z"/><path d="M9 20v-6h6v6"/>',
+    access: '<circle cx="12" cy="4.5" r="2"/><path d="M12 7v6h5l2 6M12 13l-3 7M7 10h10"/>',
+    doc: '<path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h6"/>',
+    family: '<circle cx="8" cy="7" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M2 20c.7-4 3-6 6-6s5.3 2 6 6M14 20c.5-2.6 1.8-4 3-4s2.5 1.4 3 4"/>',
+    pill: '<rect x="3" y="9" width="18" height="6" rx="3" transform="rotate(-45 12 12)"/><path d="M9 9l6 6"/>',
+    pin: '<path d="M12 21s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="9" r="2.5"/>',
+    phone: '<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/>',
+    route: '<path d="M3 11l18-8-8 18-2-8z"/>',
+    check: '<path d="M5 12l5 5L20 7"/>',
+    info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/>',
+    user: '<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>',
+    search: '<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>'
+  };
+  function hico(name, cls) { return '<svg class="hi' + (cls ? " " + cls : "") + '" viewBox="0 0 24 24" aria-hidden="true">' + (HICON[name] || HICON.info) + "</svg>"; }
+  function telHref(n) { return "tel:" + String(n || "").replace(/[^\d+]/g, "").replace(/^(\d{9})$/, "+998$1"); }
+  function routeHref(c) {
+    if (c.lat && c.lng) return "https://yandex.uz/maps/?pt=" + c.lng + "," + c.lat + "&z=16&l=map";
+    var q = [c.name, c.address, c.district === "г. Нукус" ? "Нукус" : c.district, "Каракалпакстан"].filter(Boolean).join(", ");
+    return "https://yandex.uz/maps/?text=" + encodeURIComponent(q);
+  }
+  function clinicKind(c) { return c.kind || (/семейн/i.test(c.type || "") ? "family" : /детск/i.test(c.name + (c.type || "")) ? "child" : "rep"); }
+  function clinicCard(c) {
+    var k = HKIND_TAG[clinicKind(c)] || HKIND_TAG.rep;
+    return '<div class="hclinic" data-cid="' + esc(c.id) + '"><span class="tag ' + k[1] + '">' + esc(k[0]) + "</span><b>" + esc(c.name) + "</b>" +
+      (c.address || c.district ? '<span class="hrow">' + hico("pin") + "<span>" + esc(c.district || "") + "</span>" + (c.address ? "<i>·</i><span>" + esc(c.address) + "</span>" : "") + "</span>" : "") +
+      (c.phone ? '<span class="hrow">' + hico("phone") + esc(c.phone) + "</span>" : "") +
+      (c.hours ? '<span class="hrow">' + esc(c.hours) + "</span>" : "") +
+      '<div class="btn-row">' + (c.phone ? '<a class="btn btn-primary btn-sm" href="' + telHref(c.phone) + '">' + hico("phone") + "Позвонить</a>" : "") +
+      '<a class="btn btn-soft btn-sm" href="' + esc(routeHref(c)) + '" target="_blank" rel="noopener">' + hico("route") + "Маршрут</a></div></div>";
+  }
+  var healthState = { clinics: [], districts: [] };
+  function filteredClinics() {
+    var d = viewHealth.district || "", k = viewHealth.kind || "all";
+    return healthState.clinics.filter(function (c) { return (!d || c.district === d) && (k === "all" || clinicKind(c) === k); });
+  }
+  function drawClinicList() {
+    var box = document.getElementById("hlist");
+    if (!box) return;
+    var list = filteredClinics();
+    box.innerHTML = list.length ? list.map(clinicCard).join("") : '<div class="card muted">В этом районе по выбранному типу ничего нет. Выберите «Все районы».</div>';
+    var cnt = document.getElementById("hcount");
+    if (cnt) cnt.textContent = list.length + " " + "учреждений";
+    drawMapMarkers();
+  }
+  // Карта: Leaflet + OpenStreetMap, загружается только на странице здоровья
+  var leafletP = null;
+  function ensureLeaflet() {
+    if (window.L) return Promise.resolve(window.L);
+    if (leafletP) return leafletP;
+    leafletP = new Promise(function (ok, fail) {
+      var css = document.createElement("link");
+      css.rel = "stylesheet"; css.href = "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css";
+      document.head.appendChild(css);
+      var s = document.createElement("script");
+      s.src = "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js";
+      s.onload = function () { ok(window.L); }; s.onerror = function () { leafletP = null; fail(new Error("leaflet")); };
+      document.head.appendChild(s);
+    });
+    return leafletP;
+  }
+  var hmap = null, hlayer = null;
+  function initHealthMap() {
+    var el = document.getElementById("hmap");
+    if (!el) return;
+    ensureLeaflet().then(function (L) {
+      if (!document.body.contains(el)) return;
+      if (hmap) { try { hmap.remove(); } catch (e) {} }
+      hmap = L.map(el, { scrollWheelZoom: false, attributionControl: true }).setView([42.6, 59.9], 7);
+      L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 18, attribution: "© OpenStreetMap" }).addTo(hmap);
+      hlayer = L.layerGroup().addTo(hmap);
+      drawMapMarkers(true);
+    }).catch(function () { el.classList.add("hmap-off"); el.innerHTML = '<div class="small muted" style="padding:16px">' + esc(trOr("Показано на карте по райцентрам. Точный путь — кнопка «Маршрут».")) + "</div>"; });
+  }
+  function drawMapMarkers(fit) {
+    if (!hmap || !hlayer || !window.L) return;
+    var L = window.L, k = viewHealth.kind || "all", sel = viewHealth.district || "";
+    hlayer.clearLayers();
+    var bounds = [];
+    healthState.districts.forEach(function (d) {
+      var n = healthState.clinics.filter(function (c) { return c.district === d.name && (k === "all" || clinicKind(c) === k) && !(c.lat && c.lng); }).length;
+      if (!n) return;
+      var on = sel === d.name;
+      var sz = n > 9 ? 42 : n > 2 ? 34 : 30;   // крупнее там, где учреждений больше (Нукус)
+      var icon = L.divIcon({ className: "hpin" + (on ? " on" : "") + (n > 9 ? " big" : ""), html: "<span>" + n + "</span>", iconSize: [sz, sz], iconAnchor: [sz / 2, sz / 2] });
+      var m = L.marker([d.lat, d.lng], { icon: icon, title: trOr(d.name), keyboard: true, zIndexOffset: n * 100 + (on ? 5000 : 0) }).addTo(hlayer);
+      m.bindTooltip(esc(trOr(d.name)) + " · " + n, { direction: "top", offset: [0, -14] });
+      m.on("click", function () { setHealthDistrict(on ? "" : d.name); });
+      bounds.push([d.lat, d.lng]);
+    });
+    healthState.clinics.forEach(function (c) {   // точные метки, если координаты заданы в таблице
+      if (!(c.lat && c.lng) || (sel && c.district !== sel) || (k !== "all" && clinicKind(c) !== k)) return;
+      L.marker([+c.lat, +c.lng], { icon: L.divIcon({ className: "hpin exact", html: "", iconSize: [16, 16] }) }).addTo(hlayer).bindPopup("<b>" + esc(trOr(c.name)) + "</b><br>" + esc(trOr(c.address || "")));
+      bounds.push([+c.lat, +c.lng]);
+    });
+    var focus = sel && healthState.districts.find(function (d) { return d.name === sel; });
+    if (focus) hmap.setView([focus.lat, focus.lng], sel === "г. Нукус" ? 12 : 10);
+    else if (fit && bounds.length) hmap.fitBounds(bounds, { padding: [24, 24] });
+  }
+  function setHealthDistrict(d) {
+    viewHealth.district = d;
+    var s = document.querySelector("[data-hdistrict]");
+    if (s) s.value = d;
+    drawClinicList();
+    if (!d && hmap) drawMapMarkers(true);
+  }
+  // Поиск внутри раздела: вопросы, льготы, шаги и учреждения
+  function healthSearch(term) {
+    var box = document.getElementById("hresults"), h = healthState.h;
+    if (!box || !h) return;
+    term = term.trim().toLowerCase();
+    if (term.length < 2) { box.innerHTML = ""; return; }
+    var hits = [];
+    function has() { return Array.prototype.some.call(arguments, function (s) { s = String(s || ""); return s.toLowerCase().indexOf(term) >= 0 || String(trOr(s)).toLowerCase().indexOf(term) >= 0; }); }
+    h.faq.forEach(function (f, i) { if (has(f[0], f[1])) hits.push(["faq", "faq-" + i, f[0], "Вопросы и ответы"]); });
+    h.benefits.forEach(function (g, gi) { g.items.forEach(function (b) { if (has(b[0], b[1], g.cat)) hits.push(["benefits", "ben-" + gi, b[0], g.cat]); }); });
+    h.steps.forEach(function (s) { if (has(s[0], s[1])) hits.push(["free", "", s[0], "Лечение бесплатно"]); });
+    healthState.clinics.forEach(function (c) { if (has(c.name, c.address, c.district)) hits.push(["clinics", "c-" + c.id, c.name, "Найти поликлинику"]); });
+    box.innerHTML = hits.length ? '<div class="hres">' + hits.slice(0, 8).map(function (x) {
+      return '<a href="#health/' + x[0] + '" data-hjump="' + esc(x[1]) + '"><span class="tag">' + esc(x[3]) + "</span><b>" + esc(x[2]) + "</b>" + chev() + "</a>";
+    }).join("") + "</div>" : '<div class="hres empty">Ничего не найдено. Позвоните 1003 — вам подскажут.</div>';
+  }
+  function benefitsHtml(h, bt) {
+    return ((h.benefits || [])[bt] || { items: [] }).items.map(function (b) {
+      return '<div class="hben"><span class="hbi">' + hico(b[2]) + "</span><div><b>" + esc(b[0]) + "</b><span>" + esc(b[1]) + "</span></div></div>";
+    }).join("");
+  }
+  function drawBenefits() {
+    var g = document.getElementById("hbens"), bt = viewHealth.ben || 0;
+    if (!g || !healthState.h) return;
+    g.innerHTML = benefitsHtml(healthState.h, bt);
+    document.querySelectorAll("[data-bentab]").forEach(function (b) { var on = +b.dataset.bentab === bt; b.classList.toggle("active", on); b.setAttribute("aria-selected", on); });
+  }
   function viewHealth(anchor) {
-    return Promise.all([load("health"), load("clinics")]).then(function (r) {
-      var h = r[0], clinics = r[1];
-      var districts = clinics.map(function (c) { return c.district; }).filter(function (d, i, a) { return d && a.indexOf(d) === i; });
-      var cur = viewHealth.district || districts[0] || "";
-      var list = clinics.filter(function (c) { return !cur || c.district === cur; });
-      var html = pageHead("Здоровье и льготы") +
-        '<div class="sos">' + h.sos.map(function (s) {
-          return '<a class="' + (s.main ? "main" : "") + '" href="' + tel(s.num) + '"><b>' + esc(s.num) + '</b><span class="small" style="font-weight:600">' + esc(s.label) + "</span></a>";
+    return Promise.all([load("health"), load("clinics"), fetch("data/districts.json").then(function (r) { return r.json(); }).catch(function () { return []; })]).then(function (r) {
+      var h = r[0], clinics = r[1], dists = r[2];
+      if (!h.faq) { h = {}; }
+      healthState.h = h; healthState.clinics = clinics; healthState.districts = dists;
+      var names = dists.map(function (d) { return d.name; });
+      clinics.forEach(function (c) { if (c.district && names.indexOf(c.district) < 0) names.push(c.district); });
+      if (viewHealth.district && names.indexOf(viewHealth.district) < 0) viewHealth.district = "";
+      var kind = viewHealth.kind || "all";
+      var bt = viewHealth.ben || 0;
+      var cnt = function (k) { return clinics.filter(function (c) { return clinicKind(c) === k; }).length; };
+      var html =
+        '<section class="hhero"><div class="ornament" aria-hidden="true"></div>' +
+          '<span class="hkicker">Здоровье и льготы · Каракалпакстан</span>' +
+          "<h1>Где лечиться, что положено бесплатно и какие льготы вам полагаются</h1>" +
+          '<label class="sr-only" for="hq">Поиск по разделу здоровья</label>' +
+          '<div class="hsearch">' + hico("search") + '<input id="hq" type="search" autocomplete="off" placeholder="Например: бесплатные лекарства, санаторий, инвалидность, поликлиника №4" /></div>' +
+          '<div id="hresults"></div>' +
+          '<div class="hquick">' + (h.quick || []).map(function (q) { return '<a href="#health/' + esc(q[1]) + '">' + esc(q[0]) + "</a>"; }).join("") + "</div>" +
+        "</section>" +
+        '<div class="hsos">' + (h.sos || []).map(function (s) {
+          return '<a class="' + (s.main ? "main" : "") + '" href="' + telHref(s.tel) + '"><b>' + esc(s.num) + "</b><span>" + esc(s.label) + "</span></a>";
         }).join("") + "</div>" +
-        '<div class="chips" style="margin-top:14px">' +
-          [["clinics", "Поликлиники"], ["free", "Бесплатное лечение"], ["rights", "Права пациента"], ["benefits", "Льготы"], ["trust", "Телефон доверия"]]
-            .map(function (c) { return '<a class="chip" href="#health/' + c[0] + '" style="display:inline-flex;align-items:center">' + c[1] + "</a>"; }).join("") +
-        "</div>" +
+        '<nav class="hnav chips">' + [["clinics", "Найти поликлинику"], ["free", "Лечение бесплатно"], ["benefits", "Льготы и соцзащита"], ["rights", "Права пациента"], ["faq", "Вопросы и ответы"]].map(function (c) {
+          return '<a class="chip" href="#health/' + c[0] + '">' + c[1] + "</a>";
+        }).join("") + "</nav>" +
 
-        '<section id="clinics" class="section" style="margin-top:6px"><div class="section-head"><h2>Поликлиники и больницы</h2></div>' +
-          '<div class="field"><label for="district">Ваш район</label><select id="district" data-district>' +
-            districts.map(function (d) { return "<option" + (d === cur ? " selected" : "") + ">" + esc(d) + "</option>"; }).join("") +
-          "</select></div>" +
-          '<div class="grid grid-2">' + list.map(function (c) {
-            return '<div class="card stack" style="gap:6px"><span class="tag terra" style="align-self:flex-start">' + esc(c.type) + "</span>" +
-              "<h3 style='margin:0'>" + esc(c.name) + '</h3><span class="muted small">' + esc(c.address) + '</span><span class="muted small">' + esc(c.hours) + (c.phone ? " · " + esc(c.phone) : "") + "</span>" +
-              '<div class="btn-row" style="margin-top:6px">' +
-                (c.phone ? '<a class="btn btn-primary" href="' + tel(c.phone) + '">Позвонить</a>' : "") +
-                (safeUrl(c.map) ? '<a class="btn btn-soft" href="' + esc(c.map) + '" target="_blank" rel="noopener">Маршрут</a>' : "") +
-              "</div></div>";
-          }).join("") + "</div>" +
+        '<section id="clinics" class="card hsec"><div class="hsec-head"><div><h2>Найти поликлинику или больницу</h2><p class="muted">Карта, адреса и телефоны государственных медучреждений Каракалпакстана</p></div>' +
+          '<div class="hstats"><span class="tag red">' + cnt("rep") + " · Республиканские центры</span><span class=\"tag teal\">" + cnt("family") + " · Семейные поликлиники</span><span class=\"tag ochre\">" + cnt("district") + " · Районные медобъединения</span></div></div>" +
+          '<div class="hfilters"><div class="field"><label for="hdistrict" class="sr-only">Ваш район</label><select id="hdistrict" data-hdistrict><option value="">Все районы</option>' +
+            names.map(function (d) { return '<option value="' + esc(d) + '"' + (d === viewHealth.district ? " selected" : "") + ">" + esc(d) + "</option>"; }).join("") + "</select></div>" +
+            '<div class="chips">' + HKINDS.map(function (k) { return '<button type="button" class="chip' + (k[0] === kind ? " active" : "") + '" data-hkind="' + k[0] + '">' + k[1] + "</button>"; }).join("") + "</div>" +
+            '<span class="small muted" id="hcount"></span></div>' +
+          '<div class="hmapgrid"><div class="hmapwrap"><div id="hmap" role="region" aria-label="Карта, адреса и телефоны государственных медучреждений Каракалпакстана"></div>' +
+            '<div class="small muted hmapnote">Показано на карте по райцентрам. Точный путь — кнопка «Маршрут».</div></div>' +
+            '<div id="hlist" class="hlist"></div></div>' +
+          '<div class="grid grid-2 htips"><div class="htip teal">' + hico("user") + '<div><b>Как прикрепиться к поликлинике или сменить врача</b><span>my.gov.uz → «Здравоохранение» → «Постановка на учёт в семейные поликлиники». Или в приложении DMED. Старое прикрепление отменится само.</span></div></div>' +
+            '<div class="htip ochre">' + hico("info") + '<div><b>Выбирайте поликлинику, которая обслуживает ваш адрес</b><span>Иначе врач не сможет прийти к вам домой, когда вы болеете.</span></div></div></div>' +
+          '<p class="small muted hsrc">' + hico("doc") + "Адреса и телефоны — по данным Минздрава Каракалпакстана и справочников. Перед визитом лучше позвонить.</p>" +
         "</section>" +
 
-        '<section id="free" class="section card stack">' +
-          '<div class="item">' + ico("healthPlus", "terra") + '<h2 style="margin:0">Бесплатное лечение</h2></div>' +
-          '<p style="margin:0">' + esc(h.free_note) + "</p>" +
-          h.free_steps.map(function (s, i) { return '<div class="step"><b>' + (i + 1) + "</b><span>" + esc(s) + "</span></div>"; }).join("") +
+        '<section id="free" class="card hsec"><h2>Лечение бесплатно и льготно</h2><p class="muted">Что положено всем, кому положены льготы и как получить направление — по шагам</p>' +
+          '<div class="grid grid-3 hfree">' +
+            '<div class="hbox teal">' + hico("heart") + "<b>Бесплатно для всех</b><ul>" + (h.free_all || []).map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ul></div>" +
+            '<div class="hbox ochre">' + hico("pill") + "<b>Бесплатные лекарства по электронному рецепту</b><span>" + esc(h.drugs || "") + '</span><span class="hnote">' + esc(h.drugs2027 || "") + "</span></div>" +
+            '<div class="hbox red">' + hico("shield") + "<b>Республиканские центры — льготникам</b><ul class=\"hchecks\">" + (h.lgota || []).map(function (x) { return "<li>" + hico("check") + "<span>" + esc(x) + "</span></li>"; }).join("") + "</ul></div>" +
+          "</div>" +
+          "<h3>Как получить лечение за счёт государства</h3>" +
+          '<ol class="hsteps">' + (h.steps || []).map(function (s, i) { return '<li><span class="hn">' + (i + 1) + "</span><b>" + esc(s[0]) + "</b><span>" + esc(s[1]) + "</span></li>"; }).join("") + "</ol>" +
+          '<div class="hfree2"><div class="hbox line"><b>' + hico("doc") + "Что взять к семейному врачу</b><ul class=\"hlistck\">" + (h.checklist || []).map(function (x) { return "<li><i></i><span>" + esc(x) + "</span></li>"; }).join("") + "</ul></div>" +
+            '<div class="hbox alarm"><b>По направлению — ни сума за лекарства</b><span>Клиника не вправе требовать оплату лекарств, расходных материалов и изделий. Копии медицинских документов выдаются бесплатно.</span><a href="tel:1003">Требуют деньги? Звоните 1003</a></div></div>' +
         "</section>" +
 
-        '<section id="rights" class="section card stack">' +
-          '<div class="item">' + ico("shield") + '<h2 style="margin:0">Права пациента</h2></div>' +
-          '<ul class="bullets">' + h.rights.map(function (s) { return "<li>" + esc(s) + "</li>"; }).join("") + "</ul>" +
-          '<div class="notice teal">' + esc(h.rights_note) + (safeUrl(h.rights_link) ? ' <a href="' + esc(h.rights_link) + '" target="_blank" rel="noopener">Полный текст закона</a>' : "") + "</div>" +
+        '<section id="benefits" class="card hsec"><div class="hsec-head"><div><h2>Льготы и социальная защита</h2><p class="muted">Выплаты и льготы по категориям — суммы действуют с 1 июля 2026 года</p></div>' +
+          '<div class="chips" role="tablist">' + (h.benefits || []).map(function (g, i) { return '<button type="button" role="tab" aria-selected="' + (i === bt) + '" class="chip' + (i === bt ? " active" : "") + '" data-bentab="' + i + '" id="ben-' + i + '">' + esc(g.cat) + "</button>"; }).join("") + "</div></div>" +
+          '<div class="grid grid-3 hbens" id="hbens">' + benefitsHtml(h, bt) + "</div>" +
+          "<h3>Куда обращаться</h3>" +
+          '<div class="grid grid-3">' + (h.apply || []).map(function (a) { return '<div class="htip teal"><div><b>' + esc(a[0]) + "</b><span>" + esc(a[1]) + "</span></div></div>"; }).join("") + "</div>" +
         "</section>" +
 
-        '<section id="benefits" class="section card stack">' +
-          '<div class="item">' + ico("ben", "ochre") + '<h2 style="margin:0">Социальные льготы</h2></div>' +
-          h.benefits.map(function (b) {
-            var href = safeUrl(b.link);
-            return '<a class="item card" style="box-shadow:none" ' + (href ? 'href="' + esc(href) + '" target="_blank" rel="noopener"' : 'href="#apply"') + '><span class="txt"><b>' + esc(b.title) + "</b><span>" + esc(b.text) + "</span></span>" + chev() + "</a>";
-          }).join("") +
-          '<div class="notice">' + esc(h.benefits_note) + "</div>" +
-        "</section>" +
+        '<div class="hbottom"><section id="faq" class="card hsec"><h2>Вопросы и ответы</h2>' +
+            (h.faq || []).map(function (f, i) { return '<details class="hfaq" id="faq-' + i + '"' + (i === 0 ? " open" : "") + "><summary>" + esc(f[0]) + "</summary><p>" + esc(f[1]) + "</p></details>"; }).join("") +
+          "</section>" +
+          '<section id="rights" class="hrights"><h2>Права пациента</h2><span class="small">Закон «Об охране здоровья граждан», статья 24</span>' +
+            "<ul>" + (h.rights || []).map(function (x) { return "<li>" + hico("check") + "<span>" + esc(x) + "</span></li>"; }).join("") + "</ul>" +
+            "<p>" + esc(h.rights_note || "") + "</p>" +
+            (safeUrl(h.law_link) ? '<a class="btn btn-sand" href="' + esc(h.law_link) + '" target="_blank" rel="noopener">Полный текст закона на lex.uz</a>' : "") +
+          "</section></div>" +
 
-        '<section id="trust" class="section trust">' +
-          '<h2 style="margin:0 0 6px;color:#fff">Телефон доверия</h2>' +
-          '<p style="margin:0;opacity:.95">Если вам тяжело, тревожно или не с кем поговорить — позвоните. Вы не одни.</p>' +
-          h.trust.filter(function (t) { return t.num; }).map(function (t) {
-            return '<a href="' + tel(t.num) + '"><span class="small">' + esc(t.label) + "</span><b>" + esc(t.num) + "</b></a>";
-          }).join("") +
-        "</section>";
-      return { html: html, anchor: anchor };
+        '<section class="hsources"><b>Источники и проверка</b><ul>' + (h.sources || []).map(function (s) {
+            return "<li>" + (safeUrl(s[1]) ? '<a href="' + esc(s[1]) + '" target="_blank" rel="noopener">' + esc(s[0]) + "</a>" : esc(s[0])) + "</li>";
+          }).join("") + "</ul><span>Сведения проверены 17 декабря 2026 года. Информация справочная — уточняйте у семейного врача или по номеру 1003.</span></section>";
+      return { html: html, anchor: anchor, after: function () { drawClinicList(); initHealthMap(); } };
     });
   }
 
@@ -1087,6 +1242,7 @@
       translateDom(app);
       startSlider();
       loadWidgets();
+      if (out && out.after) out.after();
       var el = anchor && document.getElementById(anchor);
       if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
       else window.scrollTo(0, 0);
@@ -1101,6 +1257,25 @@
     var t = e.target.closest("button, a");
     if (!t) return;
     if (t.dataset.lang) { e.preventDefault(); setLang(t.dataset.lang); return; }
+    if (t.dataset.hkind) {
+      viewHealth.kind = t.dataset.hkind;
+      document.querySelectorAll("[data-hkind]").forEach(function (b) { b.classList.toggle("active", b === t); });
+      drawClinicList(); return;
+    }
+    if (t.dataset.bentab !== undefined) { viewHealth.ben = +t.dataset.bentab; drawBenefits(); return; }
+    if (t.dataset.hjump !== undefined) {
+      var j = t.dataset.hjump, sec = (t.getAttribute("href") || "").split("/")[1];
+      if (location.hash.indexOf("#health") === 0) {
+        e.preventDefault();
+        if (j.indexOf("faq-") === 0) { var d = document.getElementById(j); if (d) d.open = true; }
+        if (j.indexOf("ben-") === 0) { viewHealth.ben = +j.slice(4); drawBenefits(); }
+        if (j.indexOf("c-") === 0) { viewHealth.kind = "all"; document.querySelectorAll("[data-hkind]").forEach(function (b) { b.classList.toggle("active", b.dataset.hkind === "all"); }); setHealthDistrict(""); }
+        var target = document.querySelector('[data-cid="' + j.slice(2) + '"]') && j.indexOf("c-") === 0 ? document.querySelector('[data-cid="' + j.slice(2) + '"]') : document.getElementById(j.indexOf("faq-") === 0 ? j : sec);
+        if (target) { target.scrollIntoView({ behavior: "smooth", block: "center" }); target.classList.add("hflash"); setTimeout(function () { target.classList.remove("hflash"); }, 1600); }
+        var hr = document.getElementById("hresults"); if (hr) hr.innerHTML = "";
+      }
+      return;
+    }
     if (t.dataset.rperiod) { ratesState.period = t.dataset.rperiod; drawRates(); loadRateHist(ratesState.period); return; }
     if (t.dataset.slide) { e.preventDefault(); clearInterval(slider.timer); goSlide(slider.i + Number(t.dataset.slide)); }
     else if (t.dataset.dot !== undefined) { e.preventDefault(); clearInterval(slider.timer); goSlide(Number(t.dataset.dot)); }
@@ -1144,11 +1319,13 @@
       var u = ratesState.list && ratesState.list.find(function (v) { return v.Ccy === "USD"; }), o = document.getElementById("convOut");
       if (u && o) o.textContent = money(ratesState.amount * Number(u.Rate), 0) + " " + T("sum");
     }
+    if (t.id === "hq") { clearTimeout(healthSearch._t); var hv = t.value; healthSearch._t = setTimeout(function () { healthSearch(hv); }, 200); }
     if (t.id === "q") { clearTimeout(runSearch._t); var v = t.value; runSearch._t = setTimeout(function () { runSearch(v); }, 250); }
   });
 
   document.addEventListener("change", function (e) {
     if (e.target.dataset.district !== undefined) { viewHealth.district = e.target.value; render(); }
+    if (e.target.dataset.hdistrict !== undefined) setHealthDistrict(e.target.value);
     if (e.target.dataset.newsdistrict !== undefined) { viewNews.district = e.target.value; render(); }
   });
 

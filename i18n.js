@@ -1,7 +1,13 @@
 /* Imkon — переводы интерфейса и стартовых данных. Ключ — русский текст, значение — [каракалпакский, узбекский]. */
 window.IMKON_TR = {
-"Источник:": ["Derek:", "Manba:"],
-"Фото:": ["Foto:", "Surat:"],
+"Источник:": [
+"Derek:",
+"Manba:"
+],
+"Фото:": [
+"Foto:",
+"Surat:"
+],
 "Каракалпакстан": [
 "Qaraqalpaqstan",
 "Qoraqalpog‘iston"
@@ -544,7 +550,7 @@ window.IMKON_TR = {
 ],
 "Тайна сведений о вашем здоровье": [
 "Densawlıǵıńız haqqındaǵı maǵlıwmatlardıń sırı",
-"Sog‘lig‘ingiz haqidagi ma’lumotlar sir saqlanishi"
+"Sog‘lig‘ingiz haqidagi ma’lumotlar siri"
 ],
 "Уважительное отношение медработников": [
 "Medicina xızmetkerleriniń húrmet penen qatnası",
@@ -576,7 +582,7 @@ window.IMKON_TR = {
 ],
 "Людям с инвалидностью": [
 "Mayıplıǵı bar adamlarǵa",
-"Nogironligi bor insonlarga"
+"Nogironligi bor shaxslarga"
 ],
 "Пенсии, лекарства, реабилитация": [
 "Pensiyalar, dári-dármaqlar, reabilitaciya",
@@ -1665,5 +1671,1029 @@ window.IMKON_TR = {
 "Не удалось загрузить админ-панель.": [
 "Admin-paneldi júklew múmkin bolmadı.",
 "Admin-panelni yuklab bo‘lmadi."
+],
+"Ходжейли": [
+"Xojeli",
+"Xo‘jayli"
+],
+"Тахиаташ": [
+"Taqıyatas",
+"Taxiatosh"
+],
+"Кунград": [
+"Qońırat",
+"Qo‘ng‘irot"
+],
+"Муйнак": [
+"Moynaq",
+"Mo‘ynoq"
+],
+"Чимбай": [
+"Shımbay",
+"Chimboy"
+],
+"Кегейли": [
+"Kegeyli",
+"Kegeyli"
+],
+"Бозатау": [
+"Bozataw",
+"Bo‘zatov"
+],
+"Караузак": [
+"Qaraózek",
+"Qorao‘zak"
+],
+"Тахтакупыр": [
+"Taxtakópir",
+"Taxtako‘pir"
+],
+"Шуманай": [
+"Shomanay",
+"Shumanay"
+],
+"Канлыкуль": [
+"Qanlıkól",
+"Qanliko‘l"
+],
+"Амударья": [
+"Ámiwdárya",
+"Amudaryo"
+],
+"Беруни": [
+"Beruniy",
+"Beruniy"
+],
+"Турткуль": [
+"Tórtkúl",
+"To‘rtko‘l"
+],
+"Элликкала": [
+"Ellikqala",
+"Ellikqal’a"
+],
+"Центр репродуктивного здоровья (филиал)": [
+"Reproduktiv salamatlıq orayı (filial)",
+"Reproduktiv salomatlik markazi (filial)"
+],
+"ул. Х. Реджепова": [
+"X. Redjepov kóshesi",
+"X. Redjepov ko‘chasi"
+],
+"Центр экстренной медицинской помощи (филиал)": [
+"Shuǵıl medicinalıq járdem orayı (filial)",
+"Shoshilinch tibbiy yordam markazi (filial)"
+],
+"ул. А. Досназарова, 100": [
+"A. Dosnazarov kóshesi, 100",
+"A. Dosnazarov ko‘chasi, 100"
+],
+"Центр по борьбе со СПИДом": [
+"OIJS-qa qarsı gúresiw orayı",
+"OITSga qarshi kurashish markazi"
+],
+"ул. А. Досназарова, 15": [
+"A. Dosnazarov kóshesi, 15",
+"A. Dosnazarov ko‘chasi, 15"
+],
+"Многопрофильный медицинский центр им. У. Халмуратова": [
+"U. Xalmuratov atındaǵı kóp tarmaqlı medicina orayı",
+"U. Xalmuratov nomidagi ko‘p tarmoqli tibbiyot markazi"
+],
+"ул. А. Досназарова, 110": [
+"A. Dosnazarov kóshesi, 110",
+"A. Dosnazarov ko‘chasi, 110"
+],
+"Детский многопрофильный медицинский центр": [
+"Balalar kóp tarmaqlı medicina orayı",
+"Bolalar ko‘p tarmoqli tibbiyot markazi"
+],
+"ул. А. Шамуратова, 83": [
+"A. Shamuratov kóshesi, 83",
+"A. Shamuratov ko‘chasi, 83"
+],
+"Скрининг-центр матери и ребёнка": [
+"Ana hám bala skrining orayı",
+"Ona va bola skrining markazi"
+],
+"Региональный перинатальный центр": [
+"Aymaqlıq perinatal oray",
+"Hududiy perinatal markaz"
+],
+"Центр хирургии им. акад. В. Вахидова (филиал)": [
+"Akad. V. Vaxidov atındaǵı xirurgiya orayı (filial)",
+"Akad. V. Vohidov nomidagi xirurgiya markazi (filial)"
+],
+"ул. Б. Кетебаева, 2": [
+"B. Ketebaev kóshesi, 2",
+"B. Ketebaev ko‘chasi, 2"
+],
+"Психоневрологический диспансер №1": [
+"1-sanlı psixonevrologiyalıq dispanser",
+"1-son psixonevrologik dispanser"
+],
+"ул. У. Бекманова, 114": [
+"U. Bekmanov kóshesi, 114",
+"U. Bekmanov ko‘chasi, 114"
+],
+"Психоневрологический диспансер №2": [
+"2-sanlı psixonevrologiyalıq dispanser",
+"2-son psixonevrologik dispanser"
+],
+"Элликкала, пос. Сарабий": [
+"Ellikqala, Sarabiy posyolkası",
+"Ellikqal’a, Sarabiy shaharchasi"
+],
+"Центр фтизиатрии и пульмонологии им. С. Султанова": [
+"S. Sultanov atındaǵı ftiziatriya hám pulmonologiya orayı",
+"S. Sultanov nomidagi ftiziatriya va pulmonologiya markazi"
+],
+"ул. Ж. Аймурзаева, 10": [
+"J. Aymurzaev kóshesi, 10",
+"J. Aymurzaev ko‘chasi, 10"
+],
+"Центр дерматовенерологии и косметологии (филиал)": [
+"Dermatovenerologiya hám kosmetologiya orayı (filial)",
+"Dermatovenerologiya va kosmetologiya markazi (filial)"
+],
+"Центр онкологии и радиологии (филиал)": [
+"Onkologiya hám radiologiya orayı (filial)",
+"Onkologiya va radiologiya markazi (filial)"
+],
+"ул. Джуманазарова, 29": [
+"Djumanazarov kóshesi, 29",
+"Djumanazarov ko‘chasi, 29"
+],
+"Центр эндокринологии им. Я. Туракулова (филиал)": [
+"Ya. Turaqulov atındaǵı endokrinologiya orayı (filial)",
+"Yo. To‘raqulov nomidagi endokrinologiya markazi (filial)"
+],
+"ул. Ч. Абдирова, 1": [
+"Ch. Abdirov kóshesi, 1",
+"Ch. Abdirov ko‘chasi, 1"
+],
+"Центр кардиологии (филиал)": [
+"Kardiologiya orayı (filial)",
+"Kardiologiya markazi (filial)"
+],
+"ул. Г. Маткаримова, 2": [
+"G. Matkarimov kóshesi, 2",
+"G. Matkarimov ko‘chasi, 2"
+],
+"Центр наркологии (филиал)": [
+"Narkologiya orayı (filial)",
+"Narkologiya markazi (filial)"
+],
+"ул. Бабанова, 3": [
+"Babanov kóshesi, 3",
+"Babanov ko‘chasi, 3"
+],
+"Лепрозорий": [
+"Leprozoriy",
+"Leprozoriy"
+],
+"Нукусский р-н, пос. Шуркул": [
+"Nókis rayonı, Shurkul posyolkası",
+"Nukus tumani, Shurkul shaharchasi"
+],
+"Детская инфекционная больница": [
+"Balalar juqpalı kesellikler kesellaxanası",
+"Bolalar yuqumli kasalliklar shifoxonasi"
+],
+"ул. К. Айымбетова, 33": [
+"K. Ayimbetov kóshesi, 33",
+"K. Ayimbetov ko‘chasi, 33"
+],
+"Центр микрохирургии глаза (филиал)": [
+"Kóz mikroxirurgiyası orayı (filial)",
+"Ko‘z mikroxirurgiyasi markazi (filial)"
+],
+"ул. Найман, 5": [
+"Nayman kóshesi, 5",
+"Nayman ko‘chasi, 5"
+],
+"Туберкулёзная больница №2": [
+"2-sanlı tuberkulyoz kesellaxanası",
+"2-son sil kasalliklari shifoxonasi"
+],
+"массив «Грачевка»": [
+"Grachevka massivi",
+"Grachevka massivi"
+],
+"Межрайонная туберкулёзная больница №1": [
+"1-sanlı rayonlar aralıq tuberkulyoz kesellaxanası",
+"1-son tumanlararo sil kasalliklari shifoxonasi"
+],
+"Межрайонная туберкулёзная больница №3": [
+"3-sanlı rayonlar aralıq tuberkulyoz kesellaxanası",
+"3-son tumanlararo sil kasalliklari shifoxonasi"
+],
+"ул. Ш. Рашидова, 44": [
+"Sh. Rashidov kóshesi, 44",
+"Sh. Rashidov ko‘chasi, 44"
+],
+"Межрайонная туберкулёзная больница №4": [
+"4-sanlı rayonlar aralıq tuberkulyoz kesellaxanası",
+"4-son tumanlararo sil kasalliklari shifoxonasi"
+],
+"Кунград, пос. Орнек": [
+"Qońırat, Ornek posyolkası",
+"Qo‘ng‘irot, Ornek shaharchasi"
+],
+"Детская стоматологическая поликлиника": [
+"Balalar stomatologiyalıq emlewxanası",
+"Bolalar stomatologiya poliklinikasi"
+],
+"ул. А. Шамуратова, 88": [
+"A. Shamuratov kóshesi, 88",
+"A. Shamuratov ko‘chasi, 88"
+],
+"Детский многопрофильный санаторий": [
+"Balalar kóp tarmaqlı sanatoriyası",
+"Bolalar ko‘p tarmoqli sanatoriyasi"
+],
+"Ходжейли, ул. Суенли канал": [
+"Xojeli, Suenli kanal kóshesi",
+"Xo‘jayli, Suenli kanal ko‘chasi"
+],
+"Детский туберкулёзный санаторий": [
+"Balalar tuberkulyoz sanatoriyası",
+"Bolalar sil kasalligi sanatoriyasi"
+],
+"ул. А. Нурмухаммедова, 110": [
+"A. Nurmuxammedov kóshesi, 110",
+"A. Nurmuxammedov ko‘chasi, 110"
+],
+"Станция переливания крови": [
+"Qan quyıw stanciyası",
+"Qon quyish stansiyasi"
+],
+"ул. Х. Раджапова, 1": [
+"X. Radjapov kóshesi, 1",
+"X. Radjapov ko‘chasi, 1"
+],
+"Подростковый диспансер": [
+"Óspirimler dispanseri",
+"O‘smirlar dispanseri"
+],
+"Турткульское шоссе, 22": [
+"Tórtkúl shossesi, 22",
+"To‘rtko‘l shossesi, 22"
+],
+"Семейная поликлиника №1": [
+"1-sanlı shańaraqlıq emlewxana",
+"1-son oilaviy poliklinika"
+],
+"ул. Шамуратовой, 111А": [
+"Shamuratova kóshesi, 111A",
+"Shamuratova ko‘chasi, 111A"
+],
+"Семейная поликлиника №2": [
+"2-sanlı shańaraqlıq emlewxana",
+"2-son oilaviy poliklinika"
+],
+"микр-н 24, Алмазар": [
+"24-mikrorayon, Almazar",
+"24-mavze, Almazar"
+],
+"Семейная поликлиника №3": [
+"3-sanlı shańaraqlıq emlewxana",
+"3-son oilaviy poliklinika"
+],
+"ул. Ерназара Алакоза": [
+"Ernazar Alakóz kóshesi",
+"Ernazar Olako‘z ko‘chasi"
+],
+"Семейная поликлиника №4": [
+"4-sanlı shańaraqlıq emlewxana",
+"4-son oilaviy poliklinika"
+],
+"пос. Кызкеткен": [
+"Qızketken posyolkası",
+"Qizketken shaharchasi"
+],
+"Семейная поликлиника №5": [
+"5-sanlı shańaraqlıq emlewxana",
+"5-son oilaviy poliklinika"
+],
+"ул. Узбекистан гузары": [
+"Ózbekstan guzarı",
+"O‘zbekiston guzari"
+],
+"Семейная поликлиника №6": [
+"6-sanlı shańaraqlıq emlewxana",
+"6-son oilaviy poliklinika"
+],
+"ул. Ю. Суюнова, 2/27": [
+"Yu. Suyunov kóshesi, 2/27",
+"Yu. Suyunov ko‘chasi, 2/27"
+],
+"Семейная поликлиника №7": [
+"7-sanlı shańaraqlıq emlewxana",
+"7-son oilaviy poliklinika"
+],
+"ул. Суенли": [
+"Suenli kóshesi",
+"Suenli ko‘chasi"
+],
+"Семейная поликлиника №8": [
+"8-sanlı shańaraqlıq emlewxana",
+"8-son oilaviy poliklinika"
+],
+"пр-т Билимлилер, 4": [
+"Bilimliler dańǵılı, 4",
+"Bilimliler shoh ko‘chasi, 4"
+],
+"Семейная поликлиника №9": [
+"9-sanlı shańaraqlıq emlewxana",
+"9-son oilaviy poliklinika"
+],
+"ул. Ходжейли": [
+"Xojeli kóshesi",
+"Xo‘jayli ko‘chasi"
+],
+"Нукусское городское медицинское объединение": [
+"Nókis qalalıq medicinalıq birlespesi",
+"Nukus shahar tibbiyot birlashmasi"
+],
+"Медицинское объединение Нукусского района": [
+"Nókis rayonı medicinalıq birlespesi",
+"Nukus tumani tibbiyot birlashmasi"
+],
+"пос. Акмангит, ул. Дарсан, 5": [
+"Akmangit posyolkası, Darsan kóshesi, 5",
+"Akmangit shaharchasi, Darsan ko‘chasi, 5"
+],
+"Медицинское объединение: Ходжейли": [
+"Xojeli rayonı medicinalıq birlespesi",
+"Xo‘jayli tumani tibbiyot birlashmasi"
+],
+"ул. Тахиаташ": [
+"Taqıyatas kóshesi",
+"Taxiatosh ko‘chasi"
+],
+"Медицинское объединение: Тахиаташ": [
+"Taqıyatas rayonı medicinalıq birlespesi",
+"Taxiatosh tumani tibbiyot birlashmasi"
+],
+"Медицинское объединение: Кунград": [
+"Qońırat rayonı medicinalıq birlespesi",
+"Qo‘ng‘irot tumani tibbiyot birlashmasi"
+],
+"Медицинское объединение: Муйнак": [
+"Moynaq rayonı medicinalıq birlespesi",
+"Mo‘ynoq tumani tibbiyot birlashmasi"
+],
+"ул. Аджинияза, 1": [
+"Ájiniyaz kóshesi, 1",
+"Ajiniyoz ko‘chasi, 1"
+],
+"Медицинское объединение: Чимбай": [
+"Shımbay rayonı medicinalıq birlespesi",
+"Chimboy tumani tibbiyot birlashmasi"
+],
+"Медицинское объединение: Кегейли": [
+"Kegeyli rayonı medicinalıq birlespesi",
+"Kegeyli tumani tibbiyot birlashmasi"
+],
+"Медицинское объединение: Бозатау": [
+"Bozataw rayonı medicinalıq birlespesi",
+"Bo‘zatov tumani tibbiyot birlashmasi"
+],
+"Медицинское объединение: Караузак": [
+"Qaraózek rayonı medicinalıq birlespesi",
+"Qorao‘zak tumani tibbiyot birlashmasi"
+],
+"ул. Гарезсизлик, 22": [
+"Ǵárezsizlik kóshesi, 22",
+"Mustaqillik ko‘chasi, 22"
+],
+"Медицинское объединение: Тахтакупыр": [
+"Taxtakópir rayonı medicinalıq birlespesi",
+"Taxtako‘pir tumani tibbiyot birlashmasi"
+],
+"ул. Дустлик гузары": [
+"Dosliq guzarı",
+"Do‘stlik guzari"
+],
+"Медицинское объединение: Шуманай": [
+"Shomanay rayonı medicinalıq birlespesi",
+"Shumanay tumani tibbiyot birlashmasi"
+],
+"Медицинское объединение: Канлыкуль": [
+"Qanlıkól rayonı medicinalıq birlespesi",
+"Qanliko‘l tumani tibbiyot birlashmasi"
+],
+"Медицинское объединение: Амударья": [
+"Ámiwdárya rayonı medicinalıq birlespesi",
+"Amudaryo tumani tibbiyot birlashmasi"
+],
+"Медицинское объединение: Беруни": [
+"Beruniy rayonı medicinalıq birlespesi",
+"Beruniy tumani tibbiyot birlashmasi"
+],
+"Медицинское объединение: Турткуль": [
+"Tórtkúl rayonı medicinalıq birlespesi",
+"To‘rtko‘l tumani tibbiyot birlashmasi"
+],
+"ул. Нукусская, 36": [
+"Nókis kóshesi, 36",
+"Nukus ko‘chasi, 36"
+],
+"Медицинское объединение: Элликкала": [
+"Ellikqala rayonı medicinalıq birlespesi",
+"Ellikqal’a tumani tibbiyot birlashmasi"
+],
+"Минздрав Каракалпакстана": [
+"Qaraqalpaqstan DSM",
+"Qoraqalpog‘iston SSV"
+],
+"Защита детей от насилия": [
+"Balalardı zorlıqtan qorǵaw",
+"Bolalarni zo‘ravonlikdan himoya qilish"
+],
+"Как лечиться бесплатно": [
+"Biypul qalay emleniw",
+"Qanday qilib bepul davolanish"
+],
+"Санаторий для пенсионеров": [
+"Pensionerler ushın sanatoriy",
+"Pensionerlar uchun sanatoriy"
+],
+"Оформить инвалидность": [
+"Mayıplıqtı rásmiylestiriw",
+"Nogironlikni rasmiylashtirish"
+],
+"Сменить поликлинику": [
+"Emlewxananı almastırıw",
+"Poliklinikani almashtirish"
+],
+"Пособия на детей": [
+"Balalarǵa napaqalar",
+"Bolalar nafaqalari"
+],
+"Скорая и экстренная помощь — всегда": [
+"Tez hám shuǵıl járdem — hámme waqıt",
+"Tez va shoshilinch yordam — har doim"
+],
+"Лечение в районных и городских больницах по направлению": [
+"Jollama boyınsha rayon hám qala kesellaxanalarında emleniw",
+"Yo‘llanma bo‘yicha tuman va shahar shifoxonalarida davolanish"
+],
+"В Каракалпакстане с 1 января 2025 года действует гарантированный пакет: лекарства и анализы при частых болезнях": [
+"Qaraqalpaqstanda 2025-jıl 1-yanvardan kepillengen paket ámel etedi: keń tarqalǵan keselliklerde dári-dármaqlar hám analizler",
+"Qoraqalpog‘istonda 2025-yil 1-yanvardan kafolatlangan paket amal qiladi: keng tarqalgan kasalliklarda dori-darmonlar va tahlillar"
+],
+"Условие: проходить профосмотры и обращаться сначала к семейному врачу": [
+"Shárt: profilaktikalıq kórikten ótiw hám dáslep shańaraqlıq shıpakerge barıw",
+"Shart: profilaktik ko‘rikdan o‘tish va avval oilaviy shifokorga murojaat qilish"
+],
+"Гипертония, ишемическая болезнь сердца, диабет 2 типа, бронхиальная астма, ХОБЛ. Рецепт выписывает семейный врач, в аптеке покажите SMS-код или QR.": [
+"Gipertoniya, júrektiń ishemiyalıq keselligi, 2-tip diabet, bronxial astma, ÓSOK. Receptti shańaraqlıq shıpaker jazadı, dárixanada SMS-kodtı yamasa QR-kodtı kórsetiń.",
+"Gipertoniya, yurak ishemik kasalligi, 2-tur diabet, bronxial astma, O‘SOK. Retseptni oilaviy shifokor yozadi, dorixonada SMS-kod yoki QR-kodni ko‘rsating."
+],
+"С 1 января 2027 года: список из 69 препаратов — онкология, психиатрия, сердце, эндокринология": [
+"2027-jıl 1-yanvardan: 69 preparattan ibarat dizim — onkologiya, psixiatriya, júrek, endokrinologiya",
+"2027-yil 1-yanvardan: 69 ta preparatdan iborat ro‘yxat — onkologiya, psixiatriya, yurak, endokrinologiya"
+],
+"Дети-сироты": [
+"Jetim balalar",
+"Yetim bolalar"
+],
+"Люди с инвалидностью I и II группы": [
+"I hám II topar mayıplıǵı bar adamlar",
+"I va II guruh nogironligi bo‘lgan shaxslar"
+],
+"Неработающие пенсионеры по возрасту": [
+"Islemeytuǵın jası boyınsha pensionerler",
+"Ishlamaydigan yoshga doir pensionerlar"
+],
+"Участники и инвалиды войны 1941–1945 гг. и приравненные к ним": [
+"1941–1945-jıllardaǵı urıs qatnasıwshıları, mayıpları hám olarǵa teńlestirilgenler",
+"1941–1945-yillardagi urush qatnashchilari, nogironlari va ularga tenglashtirilganlar"
+],
+"Воины-интернационалисты": [
+"Internacionalist áskerler",
+"Internatsionalist jangchilar"
+],
+"Семьи из Социального реестра (малообеспеченные)": [
+"Social reestrdegi shańaraqlar (az támiyinlengen)",
+"Ijtimoiy reestrdagi oilalar (kam ta’minlangan)"
+],
+"Семьи с доходом на человека не более 2 минимальных потребительских расходов": [
+"Bir adamǵa dáramatı 2 minimal tutınıw shıǵınınan aspaytuǵın shańaraqlar",
+"Bir kishiga daromadi 2 ta eng kam iste’mol xarajatidan oshmaydigan oilalar"
+],
+"Больные туберкулёзом, ВИЧ, онкологическими заболеваниями": [
+"Tuberkulyoz, VICh, onkologiyalıq kesellikler menen awıratuǵınlar",
+"Sil, OIV, onkologik kasalliklar bilan og‘riganlar"
+],
+"Семейный врач": [
+"Shańaraqlıq shıpaker",
+"Oilaviy shifokor"
+],
+"Идите в свою поликлинику (по прикреплению). Врач осмотрит и решит: лечиться амбулаторно или в стационаре.": [
+"Óz emlewxanańızǵa barıń (biriktiriliwi boyınsha). Shıpaker kórip, ambulatoriyada yamasa stacionarda emleniwdi sheshedi.",
+"O‘z poliklinikangizga boring (biriktirilgan joy bo‘yicha). Shifokor ko‘rib, ambulator yoki statsionar davolanishni hal qiladi."
+],
+"Узкий специалист": [
+"Tar qánige",
+"Tor mutaxassis"
+],
+"Врач направит к специалисту районной поликлиники — он примет в течение 1 рабочего дня и назначит обследования.": [
+"Shıpaker rayon emlewxanasındaǵı qánigege jiberedi — ol 1 jumıs kúni ishinde qabıllap, tekseriwler belgileydi.",
+"Shifokor tuman poliklinikasidagi mutaxassisga yo‘llaydi — u 1 ish kunida qabul qilib, tekshiruvlar tayinlaydi."
+],
+"Электронное направление": [
+"Elektron jollama",
+"Elektron yo‘llanma"
+],
+"Направление оформляется в системе DMED. Ваш льготный статус проверяется автоматически.": [
+"Jollama DMED sistemasında rásmiylestiriledi. Jeńillik statusıńız avtomat túrde tekseriledi.",
+"Yo‘llanma DMED tizimida rasmiylashtiriladi. Imtiyozli maqomingiz avtomatik tekshiriladi."
+],
+"Комиссия": [
+"Komissiya",
+"Komissiya"
+],
+"Территориальная комиссия решает за 1 рабочий день, республиканская — за 2 рабочих дня. Вам ехать на комиссию не нужно.": [
+"Aymaqlıq komissiya 1 jumıs kúninde, respublikalıq — 2 jumıs kúninde sheshedi. Komissiyaǵa barıwıńız shárt emes.",
+"Hududiy komissiya 1 ish kunida, respublika komissiyasi — 2 ish kunida hal qiladi. Komissiyaga borishingiz shart emas."
+],
+"Выбор клиники": [
+"Klinikanı tańlaw",
+"Klinikani tanlash"
+],
+"Выберите государственную или частную клинику из списка в течение 30 дней — в личном кабинете my.gov.uz.": [
+"30 kún ishinde dizimnen mámleketlik yamasa jeke klinikanı tańlań — my.gov.uz jeke kabinetinde.",
+"30 kun ichida ro‘yxatdan davlat yoki xususiy klinikani tanlang — my.gov.uz shaxsiy kabinetida."
+],
+"Госпитализация": [
+"Gospitalizaciya",
+"Gospitalizatsiya"
+],
+"Когда подойдёт очередь, придёт приглашение. Явиться нужно в течение 10 дней.": [
+"Nawbetińiz kelgende shaqırıw keledi. 10 kún ishinde barıwıńız kerek.",
+"Navbatingiz kelganda taklif keladi. 10 kun ichida borishingiz kerak."
+],
+"Паспорт или ID-карта": [
+"Pasport yamasa ID-karta",
+"Pasport yoki ID-karta"
+],
+"Результаты анализов и выписки, если есть": [
+"Analiz nátiyjeleri hám kóshirmeler, bar bolsa",
+"Tahlil natijalari va ko‘chirmalar, bo‘lsa"
+],
+"Документ о льготе — на случай, если статус не подтвердится автоматически": [
+"Jeńillik haqqında hújjet — status avtomat tastıyıqlanbasa",
+"Imtiyoz haqidagi hujjat — maqom avtomatik tasdiqlanmasa"
+],
+"Телефон для SMS и вход в my.gov.uz": [
+"SMS ushın telefon hám my.gov.uz ǵa kiriw",
+"SMS uchun telefon va my.gov.uz ga kirish"
+],
+"Минимальная пенсия по возрасту": [
+"Jas boyınsha eń kem pensiya",
+"Yoshga doir eng kam pensiya"
+],
+"983 000 сум в месяц с 1 июля 2026 года. Возраст: мужчины — 60, женщины — 55 лет.": [
+"2026-jıl 1-iyuldan ayına 983 000 swm. Jas: erkekler — 60, hayallar — 55.",
+"2026-yil 1-iyuldan oyiga 983 000 so‘m. Yosh: erkaklar — 60, ayollar — 55."
+],
+"Санаторий бесплатно": [
+"Sanatoriy biypul",
+"Sanatoriy bepul"
+],
+"Раз в 3 года по очереди. Одиноким пожилым, нуждающимся в уходе, — раз в год.": [
+"3 jılda bir ret nawbet penen. Kútimge mútáj jalǵız qariyalarǵa — jılına bir ret.",
+"3 yilda bir marta navbat bilan. Parvarishga muhtoj yolg‘iz keksalarga — yiliga bir marta."
+],
+"Лечение в республиканских центрах": [
+"Respublikalıq oraylarda emleniw",
+"Respublika markazlarida davolanish"
+],
+"Неработающим пенсионерам по возрасту — за счёт государства, по направлению.": [
+"Islemeytuǵın jası boyınsha pensionerlerge — mámleket esabınan, jollama boyınsha.",
+"Ishlamaydigan yoshga doir pensionerlarga — davlat hisobidan, yo‘llanma bo‘yicha."
+],
+"Бесплатный билет раз в год": [
+"Jılına bir ret biypul bilet",
+"Yiliga bir marta bepul chipta"
+],
+"Одиноким пожилым и людям с инвалидностью, нуждающимся в уходе: поезд или междугородний автобус туда и обратно, и сопровождающему.": [
+"Kútimge mútáj jalǵız qariyalarǵa hám mayıplıǵı bar adamlarǵa: poezd yamasa qalalar aralıq avtobus barıw-qaytıw, qasındaǵı adamǵa da.",
+"Parvarishga muhtoj yolg‘iz keksalar va nogironligi bor shaxslarga: poyezd yoki shaharlararo avtobus borish-qaytish, kuzatuvchiga ham."
+],
+"Скидка 20% на поезда": [
+"Poezdlarǵa 20% shegirme",
+"Poyezdlarga 20% chegirma"
+],
+"Пенсионерам: 2–8 октября и весь ноябрь, кроме «Афросиёб».": [
+"Pensionerlerge: 2–8-oktyabr hám pútkil noyabr, «Afrosiyob» tan basqa.",
+"Pensionerlarga: 2–8-oktabr va butun noyabr, «Afrosiyob»dan tashqari."
+],
+"Уход на дому": [
+"Úyde kútim",
+"Uyda parvarish"
+],
+"Одиноким пожилым, нуждающимся в постороннем уходе, — бесплатно, через центр «Инсон».": [
+"Basqalardıń kútimine mútáj jalǵız qariyalarǵa — biypul, «Inson» orayı arqalı.",
+"Begona parvarishga muhtoj yolg‘iz keksalarga — bepul, «Inson» markazi orqali."
+],
+"Минимальная пенсия по инвалидности": [
+"Mayıplıq boyınsha eń kem pensiya",
+"Nogironlik bo‘yicha eng kam pensiya"
+],
+"1 083 000 сум в месяц с 1 июля 2026 года.": [
+"2026-jıl 1-iyuldan ayına 1 083 000 swm.",
+"2026-yil 1-iyuldan oyiga 1 083 000 so‘m."
+],
+"Как установить инвалидность": [
+"Mayıplıqtı qalay belgilew",
+"Nogironlikni qanday belgilash"
+],
+"Заявка — через my.gov.uz, центр «Инсон», соцработника махалли или семейного врача. Документы в МСЭК врач отправит электронно; обследования по направлению бесплатные.": [
+"Arza — my.gov.uz, «Inson» orayı, máhálle social xızmetkeri yamasa shańaraqlıq shıpaker arqalı. Hújjetlerdi MSEK ke shıpaker elektron jiberedi; jollama boyınsha tekseriwler biypul.",
+"Ariza — my.gov.uz, «Inson» markazi, mahalla ijtimoiy xodimi yoki oilaviy shifokor orqali. Hujjatlarni TMEKga shifokor elektron yuboradi; yo‘llanma bo‘yicha tekshiruvlar bepul."
+],
+"I и II группа, а также сопровождающий слепого человека с инвалидностью I группы.": [
+"I hám II topar, sonday-aq I topar soqır mayıptı alıp júriwshi adam.",
+"I va II guruh, shuningdek I guruh ko‘zi ojiz nogironni kuzatuvchi shaxs."
+],
+"Людям с инвалидностью, нуждающимся в уходе, и сопровождающему: поезд или междугородний автобус туда и обратно.": [
+"Kútimge mútáj mayıplıǵı bar adamlarǵa hám qasındaǵı adamǵa: poezd yamasa qalalar aralıq avtobus barıw-qaytıw.",
+"Parvarishga muhtoj nogironligi bor shaxslarga va kuzatuvchiga: poyezd yoki shaharlararo avtobus borish-qaytish."
+],
+"Пособие на детей": [
+"Balalarǵa napaqa",
+"Bolalar nafaqasi"
+],
+"До 3 лет — 386 000 сум, от 3 до 18 лет — 295 000 сум; на второго ребёнка +177 000, на третьего и следующих +118 000 сум.": [
+"3 jasqa shekem — 386 000 swm, 3 ten 18 jasqa shekem — 295 000 swm; ekinshi balaǵa +177 000, úshinshi hám keyingilerine +118 000 swm.",
+"3 yoshgacha — 386 000 so‘m, 3 yoshdan 18 yoshgacha — 295 000 so‘m; ikkinchi bolaga +177 000, uchinchi va keyingilariga +118 000 so‘m."
+],
+"Материальная помощь": [
+"Materiallıq járdem",
+"Moddiy yordam"
+],
+"450 000 сум в месяц семьям из Социального реестра.": [
+"Social reestrdegi shańaraqlarǵa ayına 450 000 swm.",
+"Ijtimoiy reestrdagi oilalarga oyiga 450 000 so‘m."
+],
+"Лечение за счёт государства": [
+"Mámleket esabınan emleniw",
+"Davlat hisobidan davolanish"
+],
+"Члены семей из Социального реестра входят в льготные категории — в том числе для лечения в республиканских центрах.": [
+"Social reestrdegi shańaraq aǵzaları jeńillikli kategoriyalarǵa kiredi — sonıń ishinde respublikalıq oraylarda emleniw ushın.",
+"Ijtimoiy reestrdagi oila a’zolari imtiyozli toifalarga kiradi — jumladan respublika markazlarida davolanish uchun."
+],
+"Как попасть в Социальный реестр": [
+"Social reestrge qalay kiriw",
+"Ijtimoiy reestrga qanday kirish"
+],
+"Заявление — в центре «Инсон», через соцработника махалли или на my.gov.uz.": [
+"Arza — «Inson» orayında, máhálle social xızmetkeri arqalı yamasa my.gov.uz ta.",
+"Ariza — «Inson» markazida, mahalla ijtimoiy xodimi orqali yoki my.gov.uz da."
+],
+"Центр «Инсон» в вашем районе": [
+"Rayonıńızdaǵı «Inson» orayı",
+"Tumaningizdagi «Inson» markazi"
+],
+"Заявления на пособия, санаторий, инвалидность, уход на дому": [
+"Napaqa, sanatoriy, mayıplıq, úyde kútim ushın arzalar",
+"Nafaqa, sanatoriy, nogironlik, uyda parvarish uchun arizalar"
+],
+"my.gov.uz · колл-центр 1242": [
+"my.gov.uz · koll-oray 1242",
+"my.gov.uz · call-markaz 1242"
+],
+"Подать заявку онлайн и следить за очередью": [
+"Onlayn arza beriw hám nawbetti baqlaw",
+"Onlayn ariza berish va navbatni kuzatish"
+],
+"Центр госуслуг": [
+"Mámleket xızmetleri orayı",
+"Davlat xizmatlari markazi"
+],
+"Помогут подать заявление, если нет интернета": [
+"Internet bolmasa, arza beriwge járdem beredi",
+"Internet bo‘lmasa, ariza berishga yordam beradi"
+],
+"Нужно ли платить за лекарства и материалы, если лечение по направлению?": [
+"Jollama boyınsha emlengende dári hám materiallar ushın tólew kerek pe?",
+"Yo‘llanma bo‘yicha davolanganda dori va materiallar uchun to‘lash kerakmi?"
+],
+"Нет. При лечении по направлению за счёт государства клиника не вправе брать деньги за лекарства, расходные материалы и изделия. Копии медицинских документов выдаются бесплатно. Если требуют оплату — звоните 1003.": [
+"Yaq. Mámleket esabınan jollama boyınsha emlengende klinika dári, shıǵın materialları hám buyımlar ushın pul alıwǵa haqılı emes. Medicinalıq hújjetlerdiń kóshirmeleri biypul beriledi. Tólem talap etse — 1003 ke qońıraw etiń.",
+"Yo‘q. Davlat hisobidan yo‘llanma bo‘yicha davolanganda klinika dori, sarf materiallari va buyumlar uchun pul olishga haqli emas. Tibbiy hujjatlar nusxalari bepul beriladi. To‘lov talab qilinsa — 1003 ga qo‘ng‘iroq qiling."
+],
+"Как прикрепиться к поликлинике или сменить врача?": [
+"Emlewxanaǵa qalay biriktiriliw yamasa shıpakerdi almastırıw múmkin?",
+"Poliklinikaga qanday biriktirilish yoki shifokorni almashtirish mumkin?"
+],
+"На my.gov.uz: «Услуги» → «Здравоохранение» → «Постановка на учёт в семейные поликлиники». Можно и в приложении DMED. Старое прикрепление отменится автоматически. Выбирайте поликлинику, которая обслуживает ваш адрес — иначе врач не сможет прийти на дом.": [
+"my.gov.uz ta: «Xızmetler» → «Densawlıqtı saqlaw» → «Shańaraqlıq emlewxanalarǵa esapqa qoyıw». DMED qosımshasında da boladı. Eski biriktiriw avtomat biykar boladı. Mánzilińizge xızmet kórsetetuǵın emlewxananı tańlań — áytpese shıpaker úyge kele almaydı.",
+"my.gov.uz da: «Xizmatlar» → «Sog‘liqni saqlash» → «Jismoniy shaxslarni oilaviy poliklinikalarga hisobga qo‘yish». DMED ilovasida ham mumkin. Eski biriktirish avtomatik bekor bo‘ladi. Manzilingizga xizmat ko‘rsatadigan poliklinikani tanlang — aks holda shifokor uyga kela olmaydi."
+],
+"Какие лекарства дают бесплатно?": [
+"Qanday dárilerdi biypul beredi?",
+"Qaysi dorilar bepul beriladi?"
+],
+"По электронному рецепту семейного врача — при гипертонии, ишемической болезни сердца, диабете 2 типа, астме и ХОБЛ. С 1 января 2027 года — утверждённый список из 69 препаратов, в том числе для онкологии и психиатрии.": [
+"Shańaraqlıq shıpakerdiń elektron receptı boyınsha — gipertoniya, júrektiń ishemiyalıq keselligi, 2-tip diabet, astma hám ÓSOK ta. 2027-jıl 1-yanvardan — 69 preparattan ibarat tastıyıqlanǵan dizim, sonıń ishinde onkologiya hám psixiatriya ushın.",
+"Oilaviy shifokorning elektron retsepti bo‘yicha — gipertoniya, yurak ishemik kasalligi, 2-tur diabet, astma va O‘SOKda. 2027-yil 1-yanvardan — 69 ta preparatdan iborat tasdiqlangan ro‘yxat, jumladan onkologiya va psixiatriya uchun."
+],
+"Мне отказали в бесплатной помощи. Куда жаловаться?": [
+"Maǵan biypul járdemnen bas tarttı. Qayaqqa shaǵım beriw kerek?",
+"Menga bepul yordam berishdan bosh tortishdi. Qayerga shikoyat qilish kerak?"
+],
+"Руководителю учреждения, в Минздрав Каракалпакстана (+998 61 226-00-48, электронное обращение на qrdsm.uz), на горячую линию 1003 или в суд.": [
+"Mákeme basshısına, Qaraqalpaqstan DSM ge (+998 61 226-00-48, qrdsm.uz ta elektron múráját), 1003 isenim telefonına yamasa sudqa.",
+"Muassasa rahbariga, Qoraqalpog‘iston SSVga (+998 61 226-00-48, qrdsm.uz da elektron murojaat), 1003 ishonch telefoniga yoki sudga."
+],
+"Как оформить инвалидность?": [
+"Mayıplıqtı qalay rásmiylestiriw kerek?",
+"Nogironlikni qanday rasmiylashtirish kerak?"
+],
+"Подайте заявку через my.gov.uz, центр «Инсон», соцработника махалли или семейного врача. Врач отправит документы в медико-социальную комиссию электронно. Обследования по направлению — бесплатно. Решение можно обжаловать теми же способами.": [
+"Arzanı my.gov.uz, «Inson» orayı, máhálle social xızmetkeri yamasa shańaraqlıq shıpaker arqalı beriń. Shıpaker hújjetlerdi medicinalıq-social komissiyaǵa elektron jiberedi. Jollama boyınsha tekseriwler — biypul. Sheshimge usı jollar menen shaǵım beriwge boladı.",
+"Arizani my.gov.uz, «Inson» markazi, mahalla ijtimoiy xodimi yoki oilaviy shifokor orqali bering. Shifokor hujjatlarni tibbiy-ijtimoiy komissiyaga elektron yuboradi. Yo‘llanma bo‘yicha tekshiruvlar — bepul. Qaror ustidan shu yo‘llar bilan shikoyat qilish mumkin."
+],
+"Как получить бесплатную путёвку в санаторий?": [
+"Sanatoriyǵa biypul joldamanı qalay alıw kerek?",
+"Sanatoriyga bepul yo‘llanmani qanday olish mumkin?"
+],
+"Заявка — на my.gov.uz, в Центре госуслуг или в центре «Инсон». Очередь можно отслеживать онлайн. Пенсионерам — раз в 3 года при наличии мест, людям с инвалидностью I–II группы и одиноким пожилым — в приоритетном порядке.": [
+"Arza — my.gov.uz ta, Mámleket xızmetleri orayında yamasa «Inson» orayında. Nawbetti onlayn baqlawǵa boladı. Pensionerlerge — orın bolǵanda 3 jılda bir ret, I–II topar mayıplıǵı barlarǵa hám jalǵız qariyalarǵa — birinshi gezekte.",
+"Ariza — my.gov.uz da, Davlat xizmatlari markazida yoki «Inson» markazida. Navbatni onlayn kuzatish mumkin. Pensionerlarga — joy bo‘lganda 3 yilda bir marta, I–II guruh nogironligi borlarga va yolg‘iz keksalarga — birinchi navbatda."
+],
+"Кто может лечиться в республиканских центрах бесплатно?": [
+"Respublikalıq oraylarda kim biypul emleniwi múmkin?",
+"Respublika markazlarida kim bepul davolanishi mumkin?"
+],
+"Льготные категории: сироты, люди с инвалидностью I–II группы, неработающие пенсионеры по возрасту, участники войны и приравненные, семьи из Социального реестра и другие. Остальные получают бесплатную помощь на районном и городском уровне.": [
+"Jeńillikli kategoriyalar: jetimler, I–II topar mayıplıǵı barlar, islemeytuǵın jası boyınsha pensionerler, urıs qatnasıwshıları hám teńlestirilgenler, Social reestrdegi shańaraqlar hám basqalar. Qalǵanlar rayon hám qala dárejesinde biypul járdem aladı.",
+"Imtiyozli toifalar: yetimlar, I–II guruh nogironligi borlar, ishlamaydigan yoshga doir pensionerlar, urush qatnashchilari va tenglashtirilganlar, Ijtimoiy reestrdagi oilalar va boshqalar. Qolganlar tuman va shahar darajasida bepul yordam oladi."
+],
+"Уважительное и гуманное отношение": [
+"Húrmetli hám insanıylıq qatnas",
+"Hurmatli va insonparvar munosabat"
+],
+"Выбор врача и медучреждения": [
+"Shıpakerdi hám medicina mákemesin tańlaw",
+"Shifokor va tibbiyot muassasasini tanlash"
+],
+"Консилиум и консультации других специалистов": [
+"Konsilium hám basqa qánigelerdiń keńesi",
+"Konsilium va boshqa mutaxassislar maslahati"
+],
+"Согласие на лечение или отказ от него": [
+"Emlewge razılıq yamasa onnan bas tartıw",
+"Davolanishga rozilik yoki undan voz kechish"
+],
+"Информация о своём здоровье и правах": [
+"Óz densawlıǵıńız hám huqıqlarıńız haqqında maǵlıwmat",
+"O‘z sog‘lig‘ingiz va huquqlaringiz haqida ma’lumot"
+],
+"Возмещение вреда, причинённого при лечении": [
+"Emlew waqtında keltirilgen zıyandı óndiriw",
+"Davolanishda yetkazilgan zararni qoplash"
+],
+"Помощь адвоката или законного представителя": [
+"Advokat yamasa nızamlı wákildiń járdemi",
+"Advokat yoki qonuniy vakil yordami"
+],
+"Права нарушены? Жалоба — руководителю учреждения, в вышестоящий орган или в суд.": [
+"Huqıqlarıńız buzıldı ma? Shaǵım — mákeme basshısına, joqarı turǵan organǵa yamasa sudqa.",
+"Huquqlaringiz buzildimi? Shikoyat — muassasa rahbariga, yuqori turuvchi organga yoki sudga."
+],
+"Здоровье и льготы · Каракалпакстан": [
+"Densawlıq hám jeńillikler · Qaraqalpaqstan",
+"Sog‘liq va imtiyozlar · Qoraqalpog‘iston"
+],
+"Где лечиться, что положено бесплатно и какие льготы вам полагаются": [
+"Qayerde emleniw, ne biypul hám sizge qanday jeńillikler tiyisli",
+"Qayerda davolanish, nima bepul va sizga qanday imtiyozlar tegishli"
+],
+"Например: бесплатные лекарства, санаторий, инвалидность, поликлиника №4": [
+"Mısalı: biypul dáriler, sanatoriy, mayıplıq, 4-emlewxana",
+"Masalan: bepul dorilar, sanatoriy, nogironlik, 4-poliklinika"
+],
+"Поиск по разделу здоровья": [
+"Densawlıq bólimi boyınsha izlew",
+"Sog‘liq bo‘limi bo‘yicha qidiruv"
+],
+"Найти поликлинику": [
+"Emlewxana tabıw",
+"Poliklinika topish"
+],
+"Лечение бесплатно": [
+"Biypul emleniw",
+"Bepul davolanish"
+],
+"Льготы и соцзащита": [
+"Jeńillikler hám social qorǵaw",
+"Imtiyozlar va ijtimoiy himoya"
+],
+"Найти поликлинику или больницу": [
+"Emlewxana yamasa kesellaxana tabıw",
+"Poliklinika yoki shifoxona topish"
+],
+"Карта, адреса и телефоны государственных медучреждений Каракалпакстана": [
+"Qaraqalpaqstan mámleketlik medicina mákemeleriniń kartası, mánzilleri hám telefonları",
+"Qoraqalpog‘iston davlat tibbiyot muassasalarining xaritasi, manzillari va telefonlari"
+],
+"Все районы": [
+"Barlıq rayonlar",
+"Barcha tumanlar"
+],
+"Семейные поликлиники": [
+"Shańaraqlıq emlewxanalar",
+"Oilaviy poliklinikalar"
+],
+"Республиканские центры": [
+"Respublikalıq oraylar",
+"Respublika markazlari"
+],
+"Детские": [
+"Balalar ushın",
+"Bolalar uchun"
+],
+"Районные медобъединения": [
+"Rayonlıq medicinalıq birlespeler",
+"Tuman tibbiyot birlashmalari"
+],
+"Республиканский центр": [
+"Respublikalıq oray",
+"Respublika markazi"
+],
+"Детская медицина": [
+"Balalar medicinası",
+"Bolalar tibbiyoti"
+],
+"Медобъединение района": [
+"Rayon medicinalıq birlespesi",
+"Tuman tibbiyot birlashmasi"
+],
+"Медучреждение": [
+"Medicina mákemesi",
+"Tibbiyot muassasasi"
+],
+"Райцентр": [
+"Rayon orayı",
+"Tuman markazi"
+],
+"Показано на карте по райцентрам. Точный путь — кнопка «Маршрут».": [
+"Kartada rayon orayları boyınsha kórsetilgen. Anıq jol — «Marshrut» túymesi.",
+"Xaritada tuman markazlari bo‘yicha ko‘rsatilgan. Aniq yo‘l — «Yo‘nalish» tugmasi."
+],
+"В этом районе по выбранному типу ничего нет. Выберите «Все районы».": [
+"Bul rayonda tańlanǵan túr boyınsha hesh nárse joq. «Barlıq rayonlar» dı tańlań.",
+"Bu tumanda tanlangan tur bo‘yicha hech narsa yo‘q. «Barcha tumanlar»ni tanlang."
+],
+"Как прикрепиться к поликлинике или сменить врача": [
+"Emlewxanaǵa qalay biriktiriliw yamasa shıpakerdi almastırıw",
+"Poliklinikaga qanday biriktirilish yoki shifokorni almashtirish"
+],
+"my.gov.uz → «Здравоохранение» → «Постановка на учёт в семейные поликлиники». Или в приложении DMED. Старое прикрепление отменится само.": [
+"my.gov.uz → «Densawlıqtı saqlaw» → «Shańaraqlıq emlewxanalarǵa esapqa qoyıw». Yamasa DMED qosımshasında. Eski biriktiriw ózi biykar boladı.",
+"my.gov.uz → «Sog‘liqni saqlash» → «Oilaviy poliklinikalarga hisobga qo‘yish». Yoki DMED ilovasida. Eski biriktirish o‘zi bekor bo‘ladi."
+],
+"Выбирайте поликлинику, которая обслуживает ваш адрес": [
+"Mánzilińizge xızmet kórsetetuǵın emlewxananı tańlań",
+"Manzilingizga xizmat ko‘rsatadigan poliklinikani tanlang"
+],
+"Иначе врач не сможет прийти к вам домой, когда вы болеете.": [
+"Áytpese awırǵanıńızda shıpaker úyińizge kele almaydı.",
+"Aks holda kasal bo‘lganingizda shifokor uyingizga kela olmaydi."
+],
+"Адреса и телефоны — по данным Минздрава Каракалпакстана и справочников. Перед визитом лучше позвонить.": [
+"Mánzil hám telefonlar — Qaraqalpaqstan DSM hám anıqlamalıqlar maǵlıwmatı boyınsha. Barıwdan aldın qońıraw etken jaqsı.",
+"Manzil va telefonlar — Qoraqalpog‘iston SSV va ma’lumotnomalar asosida. Borishdan oldin qo‘ng‘iroq qilgan ma’qul."
+],
+"Лечение бесплатно и льготно": [
+"Biypul hám jeńillikli emleniw",
+"Bepul va imtiyozli davolanish"
+],
+"Что положено всем, кому положены льготы и как получить направление — по шагам": [
+"Hámmege ne tiyisli, jeńillikler kimge tiyisli hám jollamanı qalay alıw — basqıshpa-basqısh",
+"Hammaga nima tegishli, imtiyozlar kimga tegishli va yo‘llanmani qanday olish — bosqichma-bosqich"
+],
+"Бесплатно для всех": [
+"Hámme ushın biypul",
+"Hamma uchun bepul"
+],
+"Бесплатные лекарства по электронному рецепту": [
+"Elektron recept boyınsha biypul dáriler",
+"Elektron retsept bo‘yicha bepul dorilar"
+],
+"Республиканские центры — льготникам": [
+"Respublikalıq oraylar — jeńillik iyelerine",
+"Respublika markazlari — imtiyozlilarga"
+],
+"Как получить лечение за счёт государства": [
+"Mámleket esabınan qalay emleniw",
+"Davlat hisobidan qanday davolanish"
+],
+"Что взять к семейному врачу": [
+"Shańaraqlıq shıpakerge ne alıp barıw kerek",
+"Oilaviy shifokorga nima olib borish kerak"
+],
+"По направлению — ни сума за лекарства": [
+"Jollama boyınsha — dári ushın bir swm da tólemeysiz",
+"Yo‘llanma bo‘yicha — dori uchun bir so‘m ham to‘lamaysiz"
+],
+"Клиника не вправе требовать оплату лекарств, расходных материалов и изделий. Копии медицинских документов выдаются бесплатно.": [
+"Klinika dári, shıǵın materialları hám buyımlar ushın tólem talap etiwge haqılı emes. Medicinalıq hújjetlerdiń kóshirmeleri biypul beriledi.",
+"Klinika dori, sarf materiallari va buyumlar uchun to‘lov talab qilishga haqli emas. Tibbiy hujjatlar nusxalari bepul beriladi."
+],
+"Требуют деньги? Звоните 1003": [
+"Pul talap ete me? 1003 ke qońıraw etiń",
+"Pul talab qilishyaptimi? 1003 ga qo‘ng‘iroq qiling"
+],
+"Льготы и социальная защита": [
+"Jeńillikler hám social qorǵaw",
+"Imtiyozlar va ijtimoiy himoya"
+],
+"Выплаты и льготы по категориям — суммы действуют с 1 июля 2026 года": [
+"Kategoriyalar boyınsha tólemler hám jeńillikler — summalar 2026-jıl 1-iyuldan ámel etedi",
+"Toifalar bo‘yicha to‘lovlar va imtiyozlar — summalar 2026-yil 1-iyuldan amal qiladi"
+],
+"Куда обращаться": [
+"Qayaqqa múráját etiw",
+"Qayerga murojaat qilish"
+],
+"Закон «Об охране здоровья граждан», статья 24": [
+"«Puqaralardıń densawlıǵın saqlaw haqqında»ǵı Nızam, 24-statya",
+"«Fuqarolar sog‘lig‘ini saqlash to‘g‘risida»gi Qonun, 24-modda"
+],
+"Полный текст закона на lex.uz": [
+"Nızamnıń tolıq teksti lex.uz ta",
+"Qonunning to‘liq matni lex.uz da"
+],
+"Источники и проверка": [
+"Dereklér hám tekseriw",
+"Manbalar va tekshiruv"
+],
+"Сведения проверены 17 декабря 2026 года. Информация справочная — уточняйте у семейного врача или по номеру 1003.": [
+"Maǵlıwmatlar 2026-jıl 17-dekabrde tekserildi. Maǵlıwmat anıqlama ushın — shańaraqlıq shıpakerden yamasa 1003 nomeri arqalı anıqlań.",
+"Ma’lumotlar 2026-yil 17-dekabrda tekshirildi. Ma’lumot ma’lumotnoma uchun — oilaviy shifokordan yoki 1003 raqami orqali aniqlang."
+],
+"Минздрав Республики Каракалпакстан — qrdsm.uz": [
+"Qaraqalpaqstan Respublikası DSM — qrdsm.uz",
+"Qoraqalpog‘iston Respublikasi SSV — qrdsm.uz"
+],
+"Министерство здравоохранения — gov.uz/ssv": [
+"Densawlıqtı saqlaw ministrligi — gov.uz/ssv",
+"Sog‘liqni saqlash vazirligi — gov.uz/ssv"
+],
+"Постановление Кабмина №694 от 04.11.2025": [
+"MK nıń 04.11.2025 jıldaǵı 694-sanlı qararı",
+"VMning 04.11.2025 yildagi 694-son qarori"
+],
+"Постановление ПП-311 от 05.09.2024": [
+"05.09.2024 jıldaǵı PQ-311 qararı",
+"05.09.2024 yildagi PQ-311 qarori"
+],
+"Закон «Об охране здоровья граждан», ст. 24": [
+"«Puqaralardıń densawlıǵın saqlaw haqqında»ǵı Nızam, 24-st.",
+"«Fuqarolar sog‘lig‘ini saqlash to‘g‘risida»gi Qonun, 24-m."
+],
+"Указ УП-115 от 23.06.2026 (пенсии и пособия)": [
+"23.06.2026 jıldaǵı PF-115 Pármanı (pensiya hám napaqalar)",
+"23.06.2026 yildagi PF-115 Farmoni (pensiya va nafaqalar)"
+],
+"Найдено в разделе:": [
+"Bólimde tabıldı:",
+"Bo‘limda topildi:"
+],
+"Ничего не найдено. Позвоните 1003 — вам подскажут.": [
+"Hesh nárse tabılmadı. 1003 ke qońıraw etiń — sizge aytıp beredi.",
+"Hech narsa topilmadi. 1003 ga qo‘ng‘iroq qiling — sizga aytib berishadi."
+],
+"учреждений": [
+"mákeme",
+"muassasa"
+],
+"Шаг": [
+"Basqısh",
+"Qadam"
+],
+"пос. Сарабий": [
+"Sarabiy posyolkası",
+"Sarabiy shaharchasi"
+],
+"пос. Шуркул": [
+"Shurkul posyolkası",
+"Shurkul shaharchasi"
+],
+"пос. Орнек": [
+"Ornek posyolkası",
+"Ornek shaharchasi"
+],
+"ул. Суенли канал": [
+"Suenli kanal kóshesi",
+"Suenli kanal ko‘chasi"
 ]
 };

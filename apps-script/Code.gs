@@ -14,7 +14,7 @@ var PUBLIC_SHEETS = {
   news:      ['id', 'date', 'category', 'district', 'title', 'summary', 'body', 'source', 'link', 'image', 'pinned', 'digest', 'published', 'lang', 'image_credit'],
   offers:    ['id', 'bank', 'color', 'type', 'rate', 'term_max', 'amount_max', 'features', 'link', 'published'],
   questions: ['id', 'date', 'author', 'topic', 'question', 'answer', 'answered_by', 'published'],
-  clinics:   ['id', 'district', 'type', 'name', 'address', 'phone', 'hours', 'map', 'published'],
+  clinics:   ['id', 'district', 'type', 'kind', 'name', 'address', 'phone', 'hours', 'map', 'lat', 'lng', 'published'],
   places:    ['id', 'category', 'featured', 'name', 'kind', 'address', 'hours', 'price', 'tags', 'phone', 'map', 'photo', 'published'],
   events:    ['id', 'date', 'title', 'place', 'time', 'price', 'published'],
   // Слайдер на главной: 5 главных тем. image — ссылка на фото 1920×1080, image_mobile — 1080×1350 (необязательно)
