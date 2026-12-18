@@ -16,6 +16,9 @@ var PUBLIC_SHEETS = {
   // Кредиты 9 госбанков. bank: nbu, agro, sqb, asaka, xalq, brb, mkb, aloqa, turon; seg: person/business;
   // cat: lgota (льготный) / gov (госпрограмма) / comm (коммерческий); goal: mortgage, auto, micro, edu, biz, agro, green, consumer, export, housing;
   // amount — в сумах, term — в месяцах; status: active / paused; kk: «да» — программа для Каракалпакстана
+  // Реклама по блокам сайта: block — home, news, health, learn, credits, leisure, info; до 4 слайдов на блок.
+  // title/text/button — узбекский (главный), *_ru — русский. published «да» — слайд включён.
+  ads:       ['id', 'block', 'order', 'advertiser', 'title', 'text', 'button', 'title_ru', 'text_ru', 'button_ru', 'image', 'image_mobile', 'color', 'link', 'start', 'end', 'published'],
   loans:     ['id', 'bank', 'seg', 'cat', 'goal', 'kind', 'name', 'rate', 'rate_to', 'rate_text', 'amount', 'amount_text', 'term', 'tags', 'kk', 'status', 'link', 'published'],
   questions: ['id', 'date', 'author', 'topic', 'question', 'answer', 'answered_by', 'published'],
   clinics:   ['id', 'district', 'type', 'kind', 'name', 'address', 'phone', 'hours', 'map', 'lat', 'lng', 'published'],
@@ -588,8 +591,8 @@ function rates_() {
    Пароль и секретный ключ хранятся в свойствах скрипта, а не на сайте.
    ===================================================================== */
 
-var ADMIN_EDITABLE = { slides: 1, news: 1 };                       // можно менять
-var ADMIN_READABLE = { slides: 1, news: 1, inbox_applications: 1, inbox_questions: 1, inbox_places: 1 };
+var ADMIN_EDITABLE = { slides: 1, news: 1, ads: 1 };                       // можно менять
+var ADMIN_READABLE = { slides: 1, news: 1, ads: 1, inbox_applications: 1, inbox_questions: 1, inbox_places: 1 };
 var TOKEN_HOURS = 12;
 
 function setAdminPassword() {
@@ -646,7 +649,7 @@ function admin_(d) {
         var sh2 = sheet_(d.sheet, PUBLIC_SHEETS[d.sheet]);
         var head2 = ensureCols_(sh2, PUBLIC_SHEETS[d.sheet]);
         var rec = d.data || {};
-        if (!rec.id) rec.id = (d.sheet === 'news' ? 'n' : 's') + Utilities.getUuid().slice(0, 8);
+        if (!rec.id) rec.id = ({ news: 'n', ads: 'a' }[d.sheet] || 's') + Utilities.getUuid().slice(0, 8);
         var row = head2.map(function (k) {
           var v = rec[k] == null ? '' : String(rec[k]).slice(0, 3000);
           return /^[=+\-@]/.test(v) ? "'" + v : v;

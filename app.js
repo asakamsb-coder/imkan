@@ -234,7 +234,7 @@
   }) : null;
 
   /* ---------- Данные: Google Таблица через Apps Script или файлы /data ---------- */
-  var SHEETS = { news: 1, offers: 1, loans: 1, questions: 1, clinics: 1, places: 1, events: 1, slides: 1 };
+  var SHEETS = { news: 1, offers: 1, loans: 1, ads: 1, questions: 1, clinics: 1, places: 1, events: 1, slides: 1 };
   function load(name) {
     // новости всегда фильтруются по текущему языку — и при первой загрузке, и из памяти
     var byLangIfNews = function (d) { return name === "news" ? byLang(d) : d; };
@@ -1237,7 +1237,6 @@
         '<section class="hhero lhero"><div class="ornament" aria-hidden="true"></div>' +
           '<span class="hkicker">Кредиты · 9 государственных банков</span>' +
           "<h1>Все кредиты госбанков в одном месте — сравните и выберите выгодный</h1>" +
-          '<p class="lhero-p">Льготные, по госпрограммам, для населения и бизнеса. Условия взяты с официальных сайтов банков 18 декабря 2026 года.</p>' +
           '<label class="sr-only" for="lq">Поиск кредита</label>' +
           '<div class="hsearch">' + hico("search") + '<input id="lq" type="search" autocomplete="off" placeholder="Например: ипотека 17%, кредит для женщин, трактор" value="' + esc(s.q) + '" /></div>' +
           '<div class="lstats"><div><b>9</b><span>госбанков</span></div><div><b>' + list.length + "</b><span>кредитов</span></div><div><b>" + kkCount + "</b><span>для Каракалпакстана</span></div></div>" +
@@ -1263,6 +1262,95 @@
         '<div class="notice section"><b>Источники и проверка.</b> <span>Условия взяты с официальных сайтов 9 банков 18 декабря 2026 года. Банки часто меняют ставки и временно приостанавливают выдачу — перед визитом уточните в контакт-центре банка. Информация справочная и не является финансовой рекомендацией.</span></div>';
       return { html: pageHead("Кредиты и банки") + html, after: drawLoans };
     });
+  }
+
+  /* ---------- Реклама по блокам (лист ads, до 4 слайдов на блок) ---------- */
+  var AD_BLOCKS = { home: 1, news: 1, health: 1, learn: 1, credits: 1, leisure: 1, info: 1 };
+  var adState = { i: 0, n: 0, timer: null };
+  function tashToday() { try { return new Date().toLocaleDateString("sv-SE", { timeZone: "Asia/Tashkent" }); } catch (e) { return new Date().toISOString().slice(0, 10); } }
+  function adOn(a) {
+    var t = tashToday(), s = String(a.start || "").slice(0, 10), e = String(a.end || "").slice(0, 10);
+    return (!s || s <= t) && (!e || e >= t);
+  }
+  function adText(a, k) {
+    var uz = a[k], ru = a[k + "_ru"];
+    return String((LANG === "ru" ? (ru || uz) : (uz || ru)) || "").trim();
+  }
+  function adColor(c) { return /^#[0-9a-f]{6}$/i.test(String(c || "").trim()) ? String(c).trim() : "#0d7480"; }
+  function adHtml(list) {
+    var slides = list.map(function (a, i) {
+      var link = String(a.link || "").trim(), inner = /^#[\w\-\/]*$/.test(link), ext = !inner && safeUrl(link);
+      var href = inner ? link : ext ? link : "";
+      var img = safeUrl(a.image) ? a.image : "", imgM = safeUrl(a.image_mobile) ? a.image_mobile : "";
+      var c = adColor(a.color), title = adText(a, "title"), text = adText(a, "text"), btn = adText(a, "button") || L3("Подробнее", "Tolığıraq", "Batafsil");
+      var tag = href ? "a" : "div";
+      return "<" + tag + ' class="ad' + (img ? " has-img" : "") + '"' + (href ? ' href="' + esc(href) + '"' + (ext ? ' target="_blank" rel="noopener sponsored"' : "") : "") +
+        ' style="--adc:' + c + '" aria-roledescription="slide" aria-label="' + (i + 1) + " / " + list.length + '"' + (i ? ' aria-hidden="true" tabindex="-1"' : "") + ">" +
+        (img ? '<picture class="ad-img">' + (imgM ? '<source media="(max-width: 640px)" srcset="' + esc(imgM) + '" />' : "") + '<img src="' + esc(img) + '" alt="" loading="' + (i ? "lazy" : "eager") + '" /></picture>' : '<span class="ad-deco" aria-hidden="true"></span>') +
+        '<span class="ad-top">' + (a.advertiser ? '<span class="ad-adv">' + esc(a.advertiser) + "</span>" : "<span></span>") + '<span class="ad-label">' + L3("Реклама", "Reklama", "Reklama") + "</span></span>" +
+        '<span class="ad-body">' + (title ? "<b>" + esc(title) + "</b>" : "") + (text ? "<span>" + esc(text) + "</span>" : "") + (href ? '<span class="ad-btn">' + esc(btn) + " →</span>" : "") + "</span>" +
+      "</" + tag + ">";
+    }).join("");
+    var many = list.length > 1;
+    return '<section class="adslider" data-notr aria-roledescription="carousel" aria-label="' + L3("Реклама", "Reklama", "Reklama") + '">' +
+      '<div class="ad-track">' + slides + "</div>" +
+      (many ? '<button class="ad-arrow prev" data-ad="-1" aria-label="' + L3("Назад", "Artqa", "Orqaga") + '">‹</button><button class="ad-arrow next" data-ad="1" aria-label="' + L3("Вперёд", "Aldıǵa", "Oldinga") + '">›</button>' +
+        '<div class="ad-dots">' + list.map(function (_, i) { return '<button data-addot="' + i + '" aria-label="' + (i + 1) + '"' + (i ? "" : ' class="on"') + "></button>"; }).join("") + "</div>" : "") +
+    "</section>";
+  }
+  function adGo(i) {
+    var box = document.querySelector(".adslider");
+    if (!box || !adState.n) return;
+    adState.i = (i + adState.n) % adState.n;
+    box.querySelector(".ad-track").style.transform = "translateX(" + (-100 * adState.i) + "%)";
+    box.querySelectorAll(".ad").forEach(function (el, k) { var on = k === adState.i; el.setAttribute("aria-hidden", on ? "false" : "true"); el.tabIndex = on ? 0 : -1; });
+    box.querySelectorAll("[data-addot]").forEach(function (d, k) { d.classList.toggle("on", k === adState.i); });
+  }
+  function adAuto() {
+    clearInterval(adState.timer);
+    if (adState.n > 1) adState.timer = setInterval(function () { if (!document.hidden && !adState.hold) adGo(adState.i + 1); }, 6000);
+  }
+  function placeAds(name, arg) {
+    clearInterval(adState.timer); adState.n = 0;
+    if (!AD_BLOCKS[name] || (arg && name !== "health")) return;
+    var hash = location.hash;
+    load("ads").then(function (all) {
+      if (location.hash !== hash || document.querySelector(".adslider")) return;
+      var list = (Array.isArray(all) ? all : []).filter(function (a) { return a && String(a.block || "").trim() === name && adOn(a) && (adText(a, "title") || safeUrl(a.image)); })
+        .sort(function (a, b) { return (Number(a.order) || 99) - (Number(b.order) || 99); }).slice(0, 4);
+      if (!list.length) return;
+      var head = app.querySelector(".page-head"), wrap = document.createElement("div");
+      wrap.innerHTML = adHtml(list);
+      var el = wrap.firstChild;
+      if (head) head.parentNode.insertBefore(el, head.nextSibling); else app.insertBefore(el, app.firstChild);
+      adState.i = 0; adState.n = list.length; adAuto();
+      el.addEventListener("mouseenter", function () { adState.hold = true; });
+      el.addEventListener("mouseleave", function () { adState.hold = false; });
+      var x0 = null;
+      el.addEventListener("touchstart", function (e) { x0 = e.touches[0].clientX; adState.hold = true; }, { passive: true });
+      el.addEventListener("touchend", function (e) {
+        adState.hold = false;
+        if (x0 == null) return; var dx = e.changedTouches[0].clientX - x0; x0 = null;
+        if (Math.abs(dx) > 40) { adGo(adState.i + (dx < 0 ? 1 : -1)); adAuto(); }
+      });
+    }).catch(function () {});
+  }
+
+  /* ---------- Снежинки зимой (1 декабря — конец февраля) ---------- */
+  function startSnow() {
+    if (CFG.SNOW === false || document.getElementById("snow")) return;
+    var m = new Date().getMonth();
+    if (m !== 11 && m !== 0 && m !== 1) return;
+    if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    var box = document.createElement("div"), n = window.innerWidth < 640 ? 16 : 30, h = "";
+    box.id = "snow"; box.setAttribute("aria-hidden", "true");
+    for (var i = 0; i < n; i++) {
+      var dur = 9 + Math.random() * 14, size = 9 + Math.random() * 11;
+      h += '<i style="left:' + (Math.random() * 100).toFixed(1) + "%;font-size:" + size.toFixed(0) + "px;opacity:" + (0.45 + Math.random() * 0.5).toFixed(2) +
+        ";animation-duration:" + dur.toFixed(1) + "s;animation-delay:-" + (Math.random() * dur).toFixed(1) + 's"><b style="animation-duration:' + (2.5 + Math.random() * 3).toFixed(1) + 's">❄</b></i>';
+    }
+    box.innerHTML = h;
+    document.body.appendChild(box);
   }
 
   /* ---------- Отдых ---------- */
@@ -1382,7 +1470,7 @@
     if (window.ImkonAdmin) return go();
     app.innerHTML = '<div class="loader">' + T("loading") + '</div>';
     var s = document.createElement("script");
-    s.src = "admin.js?v=5"; s.onload = go;
+    s.src = "admin.js?v=6"; s.onload = go;
     s.onerror = function () { app.innerHTML = '<div class="empty">Не удалось загрузить админ-панель.</div>'; };
     document.head.appendChild(s);
   }
@@ -1405,6 +1493,7 @@
       startSlider();
       loadWidgets();
       if (out && out.after) out.after();
+      placeAds(r.name, arg);
       var el = anchor && document.getElementById(anchor);
       if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
       else window.scrollTo(0, 0);
@@ -1419,6 +1508,8 @@
     var t = e.target.closest("button, a");
     if (!t) return;
     if (t.dataset.lang) { e.preventDefault(); setLang(t.dataset.lang); return; }
+    if (t.dataset.ad) { e.preventDefault(); adGo(adState.i + Number(t.dataset.ad)); adAuto(); return; }
+    if (t.dataset.addot) { e.preventDefault(); adGo(Number(t.dataset.addot)); adAuto(); return; }
     if (t.dataset.hkind) {
       viewHealth.kind = t.dataset.hkind;
       document.querySelectorAll("[data-hkind]").forEach(function (b) { b.classList.toggle("active", b === t); });
@@ -1520,6 +1611,7 @@
   if (observer) observer.observe(document.body, { childList: true, subtree: true, characterData: true });
   applyLang();
   render();
+  startSnow();
 
   if ("serviceWorker" in navigator && location.protocol === "https:") {
     navigator.serviceWorker.register("sw.js").catch(function () {});

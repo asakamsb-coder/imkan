@@ -667,3 +667,61 @@ body.admin-mode main { max-width: 1320px; }
 .lbank span { overflow-wrap: anywhere; }
 @media (max-width: 900px) { .lbanks { grid-auto-columns: 104px; } .lbank { font-size: .7rem; } }
 @media (max-width: 560px) { .lstats span { font-size: .72rem; line-height: 1.2; } }
+
+/* ---------- Реклама: слайдер во всю ширину ---------- */
+.adslider { position: relative; overflow: hidden; border-radius: 26px; margin: 0 0 18px; aspect-ratio: 1140 / 420; max-height: 440px; min-height: 300px; background: var(--primary-dark); }
+.ad-track { display: flex; height: 100%; transition: transform .55s cubic-bezier(.4,0,.2,1); }
+.ad { position: relative; flex: 0 0 100%; height: 100%; overflow: hidden; color: #fff; text-decoration: none; display: block;
+  background: var(--adc); background: linear-gradient(135deg, var(--adc), color-mix(in srgb, var(--adc) 55%, #000)); }
+.ad:hover { color: #fff; }
+.ad-img, .ad-img img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.ad.has-img::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(0,0,0,.62) 0%, rgba(0,0,0,.35) 45%, rgba(0,0,0,0) 75%); }
+.ad-deco { position: absolute; right: 6%; top: 50%; width: 48%; aspect-ratio: 1; transform: translateY(-50%); border-radius: 50%; background: rgba(255,255,255,.09); box-shadow: 0 0 0 60px rgba(255,255,255,.04); }
+.ad-top { position: absolute; z-index: 1; left: 80px; right: 28px; top: 24px; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.ad-adv { font-weight: 800; font-size: .92rem; background: rgba(255,255,255,.16); padding: 6px 12px; border-radius: 999px; }
+.ad-label { font-size: .74rem; font-weight: 800; padding: 4px 10px; border-radius: 999px; background: rgba(0,0,0,.34); }
+.ad-body { position: absolute; z-index: 1; left: 80px; bottom: 56px; max-width: min(600px, 62%); display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
+.ad-body b { font-size: clamp(1.5rem, 3.4vw, 2.5rem); line-height: 1.12; }
+.ad-body > span:not(.ad-btn) { font-size: 1.05rem; opacity: .92; line-height: 1.45; }
+.ad-btn { margin-top: 6px; background: #fff; color: var(--adc); font-weight: 800; padding: 12px 22px; border-radius: 14px; }
+.ad.has-img .ad-btn { color: var(--ink); }
+.ad-arrow { position: absolute; z-index: 2; top: 50%; transform: translateY(-50%); width: 44px; height: 44px; border-radius: 50%; border: 0; background: rgba(255,255,255,.22); color: #fff; font-size: 1.5rem; font-weight: 800; cursor: pointer; display: grid; place-items: center; line-height: 1; }
+.ad-arrow:hover { background: rgba(255,255,255,.36); }
+.ad-arrow.prev { left: 16px; } .ad-arrow.next { right: 16px; }
+.ad-dots { position: absolute; z-index: 2; left: 0; right: 0; bottom: 20px; display: flex; justify-content: center; gap: 6px; }
+.ad-dots button { width: 8px; height: 8px; padding: 0; border: 0; border-radius: 8px; background: rgba(255,255,255,.45); cursor: pointer; transition: width .25s; }
+.ad-dots button.on { width: 24px; background: #fff; }
+@media (max-width: 640px) {
+  .adslider { aspect-ratio: 358 / 400; max-height: none; min-height: 0; border-radius: 22px; margin-bottom: 14px; }
+  .ad-top { left: 16px; right: 16px; top: 16px; }
+  .ad-body { left: 18px; right: 18px; bottom: 42px; max-width: none; }
+  .ad-body b { font-size: 1.5rem; }
+  .ad-body > span:not(.ad-btn) { font-size: .9rem; }
+  .ad-btn { padding: 10px 18px; }
+  .ad.has-img::after { background: linear-gradient(0deg, rgba(0,0,0,.7) 0%, rgba(0,0,0,.25) 60%, rgba(0,0,0,.1) 100%); }
+  .ad-deco { width: 90%; right: -30%; top: 30%; }
+  .ad-arrow { display: none; }
+  .ad-dots { bottom: 16px; }
+}
+@media (prefers-reduced-motion: reduce) { .ad-track { transition: none; } }
+
+/* ---------- Снежинки ---------- */
+#snow { position: fixed; inset: 0; pointer-events: none; z-index: 45; overflow: hidden; }
+#snow i { position: absolute; top: -30px; font-style: normal; color: #8cc3ea; text-shadow: 0 0 4px rgba(140,195,234,.5); animation: snowfall linear infinite; will-change: transform; }
+#snow b { display: block; font-weight: 400; animation: snowsway ease-in-out infinite alternate; }
+@keyframes snowfall { to { transform: translateY(calc(100vh + 60px)); } }
+@keyframes snowsway { from { transform: translateX(-14px) rotate(0deg); } to { transform: translateX(14px) rotate(160deg); } }
+body.admin-mode #snow { display: none; }
+.lhero { padding: 24px 28px; }
+.lhero h1 { font-size: clamp(1.2rem, 2.3vw, 1.6rem); margin-bottom: 14px; }
+
+/* админка: предпросмотр рекламы */
+.adm-adprev { position: relative; overflow: hidden; border-radius: 16px; aspect-ratio: 1140 / 420; color: #fff; background: var(--adc); background: linear-gradient(135deg, var(--adc), color-mix(in srgb, var(--adc) 55%, #000)); }
+.adm-adprev img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.adm-adprev-top { position: absolute; left: 14px; right: 14px; top: 12px; display: flex; justify-content: space-between; font-size: .72rem; font-weight: 800; }
+.adm-adprev-top span { background: rgba(255,255,255,.18); padding: 3px 8px; border-radius: 999px; }
+.adm-adprev-top i { font-style: normal; background: rgba(0,0,0,.34); padding: 3px 8px; border-radius: 999px; }
+.adm-adprev-body { position: absolute; left: 14px; bottom: 14px; max-width: 64%; display: flex; flex-direction: column; gap: 4px; text-shadow: 0 1px 6px rgba(0,0,0,.25); }
+.adm-adprev-body b { font-size: 1.05rem; line-height: 1.15; }
+.adm-adprev-body span { font-size: .74rem; opacity: .92; }
+.adm-adprev-body em { align-self: flex-start; font-style: normal; font-size: .72rem; font-weight: 800; background: #fff; color: var(--ink); padding: 4px 10px; border-radius: 8px; margin-top: 2px; text-shadow: none; }

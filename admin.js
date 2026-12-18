@@ -4,7 +4,7 @@
   "use strict";
   var CFG = window.IMKON_CONFIG || {};
   var root;                                   // контейнер страницы
-  var S = { tab: "slides", slides: [], news: [], apps: [], sel: null, lang: "ru", newsFilter: "draft", busy: false };
+  var S = { tab: "slides", slides: [], news: [], apps: [], ads: [], adBlock: "credits", adSel: null, adLang: "uz", sel: null, lang: "ru", newsFilter: "draft", busy: false };
 
   /* ---------- утилиты ---------- */
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
@@ -48,7 +48,7 @@
   }
 
   /* ---------- оболочка ---------- */
-  var TABS = [["slides", "Слайды"], ["news", "Новости"], ["apps", "Заявки"]];
+  var TABS = [["slides", "Слайды"], ["ads", "Реклама"], ["news", "Новости"], ["apps", "Заявки"]];
   function shell(inner) {
     var drafts = S.news.filter(function (n) { return !yes(n.published); }).length;
     return '<div class="adm">' +
@@ -167,6 +167,138 @@
     });
   }
 
+  /* ---------- реклама по блокам ---------- */
+  var AD_BLOCKS = [["home", "Главная"], ["news", "Новости"], ["health", "Здоровье"], ["learn", "Обучение"], ["credits", "Кредиты"], ["leisure", "Отдых"], ["info", "Полезное"]];
+  var AD_MAX = 4;
+  function adList() {
+    return S.ads.filter(function (a) { return String(a.block || "") === S.adBlock; })
+      .sort(function (a, b) { return (Number(a.order) || 99) - (Number(b.order) || 99); });
+  }
+  function adColor(c) { return /^#[0-9a-f]{6}$/i.test(String(c || "")) ? c : "#0d7480"; }
+  function adPreview(a) {
+    var L = S.adLang, t = L === "ru" ? (a.title_ru || a.title) : (a.title || a.title_ru), x = L === "ru" ? (a.text_ru || a.text) : (a.text || a.text_ru);
+    var b = (L === "ru" ? (a.button_ru || a.button) : (a.button || a.button_ru)) || (L === "ru" ? "Подробнее" : "Batafsil");
+    var img = a.image && /^https?:\/\//.test(a.image) ? a.image : "";
+    return '<div class="adm-adprev" style="--adc:' + adColor(a.color) + '">' + (img ? '<img src="' + esc(img) + '" alt="" />' : "") +
+      '<span class="adm-adprev-top"><span>' + esc(a.advertiser || "Рекламодатель") + "</span><i>" + (L === "ru" ? "Реклама" : "Reklama") + "</i></span>" +
+      '<span class="adm-adprev-body"><b>' + esc(t || "Заголовок") + "</b><span>" + esc(x || "") + "</span>" + (a.link ? "<em>" + esc(b) + " →</em>" : "") + "</span></div>";
+  }
+  function adsView() {
+    var list = adList(), cur = S.adSel != null ? list[S.adSel] : null;
+    var cnt = function (k) { return S.ads.filter(function (a) { return String(a.block || "") === k; }).length; };
+    return '<div class="adm-head"><div><h1>Реклама по блокам сайта</h1><p class="muted small">В каждом блоке — до 4 слайдов. Слайдер стоит первым, под заголовком раздела, и меняется каждые 6 секунд. Метка «Reklama» ставится всегда. Если в блоке нет включённых слайдов — рекламы там нет.</p></div>' +
+      (list.length < AD_MAX ? '<button class="btn btn-soft" data-adm="add-ad">+ Добавить слайд</button>' : "") + "</div>" +
+      '<div class="chips">' + AD_BLOCKS.map(function (b) {
+        return '<button class="chip' + (S.adBlock === b[0] ? " active" : "") + '" data-adm-adblock="' + b[0] + '">' + b[1] + " " + cnt(b[0]) + "/" + AD_MAX + "</button>";
+      }).join("") + "</div>" +
+      '<div class="adm-split">' +
+        '<div class="card adm-list">' + (list.length ? list.map(function (a, i) {
+          var st = slideState(a), img = a.image && /^https?:\/\//.test(a.image) ? a.image : "";
+          return '<div class="adm-row' + (i === S.adSel ? " sel" : "") + '">' +
+            '<button class="adm-row-main" data-adm-adsel="' + i + '"><span class="adm-n">' + (i + 1) + "</span>" +
+            '<span class="adm-thumb" style="background:' + adColor(a.color) + '">' + (img ? '<img src="' + esc(img) + '" alt="" loading="lazy" />' : "") + "</span>" +
+            '<span class="txt"><b>' + esc(a.title || a.title_ru || "Без заголовка") + "</b><span>" + esc(a.advertiser || "") + (a.end ? " · до " + fmtD(a.end) : "") + "</span></span>" +
+            '<span class="adm-state ' + st[1] + '">' + st[0] + "</span></button>" +
+            '<span class="adm-order"><button aria-label="Выше" data-adm-admove="' + i + ':-1"' + (i ? "" : " disabled") + '>▲</button><button aria-label="Ниже" data-adm-admove="' + i + ':1"' + (i < list.length - 1 ? "" : " disabled") + ">▼</button></span></div>";
+        }).join("") + (list.length >= AD_MAX ? '<p class="small muted" style="margin:6px 0 0">Все 4 места заняты — удалите слайд, чтобы добавить новый.</p>' : "")
+          : '<p class="muted" style="margin:0">В этом блоке рекламы нет. Нажмите «+ Добавить слайд».</p>') + "</div>" +
+        '<div class="card adm-edit">' + (cur ? adForm(cur, S.adSel) : '<p class="muted">Выберите слайд слева или добавьте новый.</p>') + "</div>" +
+      "</div>";
+  }
+  function adPhotoBox(field, label, url) {
+    var ok = url && /^https?:\/\//.test(url);
+    return '<div class="adm-photo ' + (field === "image" ? "wide" : "tall") + '"><span class="small" style="font-weight:700">' + label + "</span>" +
+      '<div class="adm-photo-prev">' + (ok ? '<img src="' + esc(url) + '" alt="" />' : '<span class="small muted">Без картинки — цветной фон</span>') + "</div>" +
+      '<div class="btn-row"><label class="btn btn-soft adm-file">Выбрать картинку<input type="file" accept="image/jpeg,image/png,image/webp" data-adm-adupload="' + field + '" /></label>' +
+        (url ? '<button type="button" class="btn adm-link" data-adm-adclear="' + field + '">Убрать</button>' : "") + "</div></div>";
+  }
+  function adForm(a, i) {
+    var L = S.adLang, sfx = L === "ru" ? "_ru" : "";
+    return '<form data-adm="save-ad" class="stack">' +
+      '<div class="adm-edit-head"><b>Слайд ' + (i + 1) + '</b><label class="checkbox" style="margin:0"><input type="checkbox" name="published"' + (yes(a.published) ? " checked" : "") + " /> Показывать на сайте</label></div>" +
+      '<div class="adm-photos">' + adPhotoBox("image", "Для компьютера · 1920×700", a.image) + adPhotoBox("image_mobile", "Для телефона · 1080×1200 (необязательно)", a.image_mobile) + "</div>" +
+      '<div class="row"><div class="field" style="margin:0"><label>Рекламодатель</label><input name="advertiser" value="' + esc(a.advertiser) + '" maxlength="40" placeholder="Например: Xalq banki" /></div>' +
+        '<div class="field" style="margin:0"><label>Цвет фона</label><input type="color" name="color" value="' + adColor(a.color) + '" style="height:44px;padding:4px" /></div></div>' +
+      '<div class="field" style="margin:0"><label>Ссылка кнопки</label><input name="link" value="' + esc(a.link) + '" placeholder="https://… или #credits" maxlength="300" /></div>' +
+      '<div class="row"><div class="field" style="margin:0"><label>Показывать с</label><input type="date" name="start" value="' + esc(String(a.start || "").slice(0, 10)) + '" /></div>' +
+        '<div class="field" style="margin:0"><label>по (необязательно)</label><input type="date" name="end" value="' + esc(String(a.end || "").slice(0, 10)) + '" /></div></div>' +
+      '<div class="chips" style="margin:0"><button type="button" class="chip' + (L === "uz" ? " active" : "") + '" data-adm-adlang="uz">UZ — главный</button><button type="button" class="chip' + (L === "ru" ? " active" : "") + '" data-adm-adlang="ru">RU' + (a.title_ru ? "" : " · пусто") + "</button></div>" +
+      (L === "ru" ? '<p class="small muted" style="margin:0">Если русский текст пустой, на русской версии сайта покажется узбекский.</p>' : "") +
+      '<div class="row"><div class="field" style="margin:0"><label>Заголовок (' + L.toUpperCase() + ')</label><input name="title' + sfx + '" value="' + esc(a["title" + sfx]) + '" maxlength="70"' + (L === "uz" ? " required" : "") + " /></div>" +
+        '<div class="field" style="margin:0"><label>Текст кнопки</label><input name="button' + sfx + '" value="' + esc(a["button" + sfx]) + '" maxlength="24" placeholder="' + (L === "ru" ? "Подробнее" : "Batafsil") + '" /></div></div>' +
+      '<div class="field" style="margin:0"><label>Короткий текст (' + L.toUpperCase() + ')</label><input name="text' + sfx + '" value="' + esc(a["text" + sfx]) + '" maxlength="140" /></div>' +
+      '<span class="small muted">Предпросмотр</span>' + adPreview(a) +
+      '<div class="adm-actions"><button class="btn btn-primary">Сохранить</button><button type="button" class="btn adm-del" data-adm="del-ad">Удалить слайд</button></div>' +
+    "</form>";
+  }
+  function syncAdForm() {
+    var f = root.querySelector('form[data-adm="save-ad"]');
+    if (!f || S.adSel == null) return;
+    var a = adList()[S.adSel];
+    if (!a) return;
+    ["advertiser", "color", "link", "start", "end", "title", "text", "button", "title_ru", "text_ru", "button_ru"].forEach(function (k) { if (f.elements[k]) a[k] = f.elements[k].value.trim(); });
+    a.published = f.elements.published.checked ? "да" : "";
+  }
+  function adClick(d) {
+    if (d.admAdblock) { syncAdForm(); S.adBlock = d.admAdblock; S.adSel = null; render(); return true; }
+    if (d.admAdsel != null) {
+      syncAdForm(); S.adSel = Number(d.admAdsel); render();
+      if (window.innerWidth <= 900) { var ed = root.querySelector(".adm-edit"); if (ed) ed.scrollIntoView({ behavior: "smooth" }); }
+      return true;
+    }
+    if (d.admAdlang) { syncAdForm(); S.adLang = d.admAdlang; render(); return true; }
+    if (d.admAdclear) { syncAdForm(); adList()[S.adSel][d.admAdclear] = ""; render(); return true; }
+    if (d.adm === "add-ad") {
+      syncAdForm();
+      var list = adList();
+      if (list.length >= AD_MAX) { toast("В блоке уже 4 слайда"); return true; }
+      var max = list.reduce(function (m, a) { return Math.max(m, Number(a.order) || 0); }, 0);
+      S.ads.push({ block: S.adBlock, order: max + 1, color: "#0d7480", published: "да" });
+      S.adSel = list.length; S.adLang = "uz"; render(); return true;
+    }
+    if (d.admAdmove) {
+      syncAdForm();
+      var p = d.admAdmove.split(":"), l2 = adList(), i = Number(p[0]), j = i + Number(p[1]), a = l2[i], b = l2[j];
+      a.order = j + 1; b.order = i + 1;
+      busy(true);
+      Promise.all([a._row ? api("save", { sheet: "ads", row: a._row, data: strip(a) }) : null, b._row ? api("save", { sheet: "ads", row: b._row, data: strip(b) }) : null])
+        .then(function () { toast("Порядок сохранён"); if (S.adSel === i) S.adSel = j; else if (S.adSel === j) S.adSel = i; })
+        .catch(function (er) { toast(er.message); }).then(function () { busy(false); render(); });
+      return true;
+    }
+    if (d.adm === "del-ad") {
+      var x = adList()[S.adSel];
+      if (!confirm("Удалить рекламный слайд «" + (x.title || "без заголовка") + "»? Это нельзя отменить.")) return true;
+      if (!x._row) { S.ads.splice(S.ads.indexOf(x), 1); S.adSel = null; render(); return true; }
+      busy(true);
+      api("remove", { sheet: "ads", row: x._row, id: x.id }).then(function () { toast("Слайд удалён"); S.adSel = null; return loadAll(); })
+        .catch(function (er) { toast(er.message); busy(false); });
+      return true;
+    }
+    return false;
+  }
+  function strip(o) { var c = Object.assign({}, o); delete c._row; return c; }
+  function adUpload(t) {
+    var file = t.files && t.files[0];
+    if (!file) return;
+    var field = t.dataset.admAdupload, wide = field === "image";
+    syncAdForm(); busy(true); toast("Сжимаю и загружаю картинку…");
+    resize(file, wide ? 1920 : 1080, wide ? 1920 : 1200)
+      .then(function (b64) { return api("upload", { name: (wide ? "ad-" : "ad-m-") + Date.now() + ".jpg", mime: "image/jpeg", data: b64 }); })
+      .then(function (r) { adList()[S.adSel][field] = r.url; toast("Картинка загружена. Нажмите «Сохранить»"); })
+      .catch(function (er) { toast(er.message); })
+      .then(function () { busy(false); render(); });
+  }
+  function adSave() {
+    syncAdForm();
+    var a = adList()[S.adSel];
+    if (a.link && !/^(#[\w\-\/]*|https:\/\/\S+)$/.test(a.link)) { toast("Ссылка должна начинаться с https:// или # (раздел сайта)"); return; }
+    if (a.start && a.end && a.end < a.start) { toast("Дата «по» раньше даты «с»"); return; }
+    busy(true);
+    api("save", { sheet: "ads", row: a._row, data: strip(a) }).then(function (r) { a._row = r.row; a.id = r.id; toast("Сохранено. На сайте — в течение минуты"); return loadAll(); })
+      .catch(function (er) { toast(er.message); busy(false); });
+  }
+
   /* ---------- новости ---------- */
   var CATS = ["Здоровье", "Экономика", "Махалля", "Обучение", "Льготы", "Работа", "Коммунальные", "Безопасность", "Транспорт", "Культура", "Платформа"];
   function newsView() {
@@ -250,13 +382,15 @@
   function render() {
     if (!root) return;
     if (!tokenAlive()) { root.innerHTML = loginView(); return; }
-    var inner = S.tab === "news" ? newsView() : S.tab === "apps" ? appsView() : slidesView();
+    var inner = S.tab === "news" ? newsView() : S.tab === "apps" ? appsView() : S.tab === "ads" ? adsView() : slidesView();
     root.innerHTML = shell(inner);
   }
   function loadAll() {
     busy(true);
-    return Promise.all([api("list", { sheet: "slides" }), api("list", { sheet: "news" }), api("list", { sheet: "inbox_applications" })])
-      .then(function (r) { S.slides = r[0].rows; S.news = r[1].rows; S.apps = r[2].rows; S.updatedAt = new Date().toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" }); if (S.sel != null && S.sel >= S.slides.length) S.sel = null; })
+    S.adsErr = false;
+    var adsReq = api("list", { sheet: "ads" }).catch(function () { S.adsErr = true; return { rows: [] }; });
+    return Promise.all([api("list", { sheet: "slides" }), api("list", { sheet: "news" }), api("list", { sheet: "inbox_applications" }), adsReq])
+      .then(function (r) { S.slides = r[0].rows; S.news = r[1].rows; S.apps = r[2].rows; S.ads = r[3].rows; S.updatedAt = new Date().toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" }); if (S.sel != null && S.sel >= S.slides.length) S.sel = null; })
       .catch(function (e) { toast(e.message); })
       .then(function () { busy(false); render(); });
   }
@@ -267,6 +401,7 @@
     if (!t || !root.contains(t) || S.busy) return;
     var d = t.dataset;
     if (d.admTab) { S.tab = d.admTab; S.newsEdit = null; render(); return; }
+    if (adClick(d)) return;
     if (d.adm === "logout") { setToken(""); S = Object.assign(S, { slides: [], news: [], apps: [], sel: null }); render(); return; }
     if (d.admSel != null) {
       syncForm(); S.sel = Number(d.admSel); S.lang = "ru"; render();
@@ -379,6 +514,7 @@
       c.style.display = t.value === "__custom" ? "" : "none";
       if (t.value === "__custom") c.focus();
     }
+    if (t.dataset.admAdupload) { adUpload(t); return; }
     if (t.dataset.newsUpload) {
       var nf = t.files && t.files[0];
       if (!nf) return;
@@ -426,6 +562,7 @@
         .catch(function (er) { toast(er.message); busy(false); });
       return;
     }
+    if (f.dataset.adm === "save-ad") { adSave(); return; }
     if (f.dataset.adm === "save-news") {
       var n = Object.assign({}, S.newsEdit);
       ["title", "summary", "body", "category", "district", "source", "link", "date", "lang"].forEach(function (k) { n[k] = f.elements[k].value.trim(); });
@@ -444,6 +581,13 @@
         root.addEventListener("click", onClick);
         root.addEventListener("change", onChange);
         root.addEventListener("submit", onSubmit);
+        root.addEventListener("input", function (e) {   // живой предпросмотр рекламного слайда
+          var f = e.target.form;
+          if (!f || f.dataset.adm !== "save-ad") return;
+          syncAdForm();
+          var pv = f.querySelector(".adm-adprev"), a = adList()[S.adSel];
+          if (pv && a) pv.outerHTML = adPreview(a);
+        });
         root._admBound = true;
       }
       render();
