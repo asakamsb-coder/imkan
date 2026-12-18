@@ -233,7 +233,7 @@
   }) : null;
 
   /* ---------- Данные: Google Таблица через Apps Script или файлы /data ---------- */
-  var SHEETS = { news: 1, offers: 1, questions: 1, clinics: 1, places: 1, events: 1, slides: 1 };
+  var SHEETS = { news: 1, offers: 1, loans: 1, questions: 1, clinics: 1, places: 1, events: 1, slides: 1 };
   function load(name) {
     // новости всегда фильтруются по текущему языку — и при первой загрузке, и из памяти
     var byLangIfNews = function (d) { return name === "news" ? byLang(d) : d; };
@@ -619,14 +619,14 @@
     var box = document.getElementById("searchResults");
     if (!box) return;
     if (term.length < 2) { box.innerHTML = ""; return; }
-    Promise.all([load("news"), load("courses"), load("clinics"), load("places"), load("offers")]).then(function (r) {
+    Promise.all([load("news"), load("courses"), load("clinics"), load("places"), load("loans")]).then(function (r) {
       var hits = [];
       function m() { return Array.prototype.some.call(arguments, function (s) { return String(s || "").toLowerCase().indexOf(term) >= 0 || String(trOr(s) || "").toLowerCase().indexOf(term) >= 0; }); }
       r[0].forEach(function (n) { if (m(n.title, n.summary, n.category, n.district)) hits.push(["#news/" + n.id, "Новости", n.title]); });
       r[1].forEach(function (c) { if (m(c.title, c.summary)) hits.push(["#learn/" + c.id, "Курс", c.title]); });
       r[2].forEach(function (c) { if (m(c.name, c.district, c.type)) hits.push(["#health/clinics", "Здоровье", c.name]); });
       r[3].forEach(function (p) { if (m(p.name, p.kind)) hits.push(["#leisure", "Отдых", p.name]); });
-      r[4].forEach(function (o) { if (m(o.bank, o.type)) hits.push(["#credits", "Кредиты", o.bank + " — " + o.type]); });
+      r[4].forEach(function (o) { var b = BANK[o.bank]; if (b && m(o.name, o.kind, b[2])) hits.push(["#credits", "Кредиты", b[2] + " — " + (o.name || o.kind)]); });
       box.innerHTML = hits.length
         ? '<div class="card stack">' + hits.slice(0, 8).map(function (h) {
             return '<a class="item" href="' + esc(h[0]) + '"><span class="tag">' + esc(h[1]) + '</span><span class="txt"><b>' + esc(h[2]) + "</b></span>" + chev() + "</a>";
@@ -1071,37 +1071,196 @@
         s.rows.map(function (r) { return "<tr><td>" + r[0] + "</td><td>" + fmt(r[1]) + "</td><td>" + fmt(r[2]) + "</td><td>" + fmt(r[3]) + "</td><td>" + fmt(r[4]) + "</td></tr>"; }).join("") +
       "</tbody></table></div></details>";
   }
+  /* ---------- Кредиты 9 госбанков ---------- */
+  // [код, сокращение, название, цвет, контакт-центр, сайт]
+  var BANKS = [
+    ["nbu", "NBU", "Узнацбанк", "#1f4e9c", "", "nbu.uz"],
+    ["agro", "AGR", "Агробанк", "#1d8a4c", "1216", "agrobank.uz"],
+    ["sqb", "SQB", "Узпромстройбанк", "#0b3d91", "1180", "sqb.uz"],
+    ["asaka", "ASK", "Асакабанк", "#b5121b", "1152", "asakabank.uz"],
+    ["xalq", "XB", "Халк банки", "#0f7c6e", "", "xb.uz"],
+    ["brb", "BRB", "Банк развития бизнеса", "#5b2a86", "1254", "brb.uz"],
+    ["mkb", "MKB", "Микрокредитбанк", "#c4610f", "", "mkbank.uz"],
+    ["aloqa", "ALQ", "Алокабанк", "#0079b0", "+998 71 230-77-77", "aloqabank.uz"],
+    ["turon", "TUR", "Туронбанк", "#9c7a1e", "1220", "turonbank.uz"]
+  ];
+  var BANK = {}; BANKS.forEach(function (b) { BANK[b[0]] = b; });
+  var LTABS = [
+    ["lgota", "Льготные", "Ниже рыночной ставки: ипотека 17%, учёба 14%, женщинам 0%"],
+    ["gov", "Госпрограммы", "Махалля, молодёжь, женщины, семейный бизнес"],
+    ["person", "Для населения", "Микрозаймы, авто, ипотека, потребительские"],
+    ["business", "Для бизнеса и юрлиц", "Оборотные, инвестиции, техника, экспорт"]
+  ];
+  var LGOALS = [["all", "Все цели"], ["mortgage", "Ипотека"], ["auto", "Авто"], ["micro", "Микрозайм"], ["edu", "Образование"], ["biz", "Свой бизнес"], ["agro", "Сельское хозяйство"], ["green", "Зелёная энергия"]];
+  var loanState = { tab: "lgota", goal: "all", bank: "", hide: true, all: false, q: "", list: [], sel: null };
+  function num(v) { if (v === "" || v == null) return null; var n = Number(String(v).replace(",", ".").replace(/\s/g, "")); return isFinite(n) ? n : null; }
+  function L3(ru, qq, uz) { return LANG === "qq" ? qq : LANG === "uz" ? uz : ru; }
+  function nfmt(n) { return String(Math.round(n * 100) / 100).replace(".", ","); }
+  function loanRate(o) {
+    var a = num(o.rate), b = num(o.rate_to);
+    if (a != null && b != null) return nfmt(a) + "–" + nfmt(b) + "%";
+    if (a != null) return nfmt(a) + "%";
+    return o.rate_text ? trOr(o.rate_text) : "—";
+  }
+  function loanAmount(o) {
+    var a = num(o.amount);
+    if (a == null) return o.amount_text ? trOr(o.amount_text) : "—";
+    var v = a >= 1e9 ? nfmt(a / 1e9) + " " + L3("млрд", "mlrd", "mlrd") : nfmt(a / 1e6) + " " + L3("млн", "mln", "mln");
+    return L3("до " + v, v + " ge shekem", v + " gacha");
+  }
+  function loanTerm(o) {
+    var m = num(o.term);
+    if (m == null) return "—";
+    var y = m >= 24 && m % 12 === 0, v = y ? m / 12 : m;
+    if (LANG === "qq") return v + (y ? " jılǵa" : " ayǵa") + " shekem";
+    if (LANG === "uz") return v + (y ? " yilgacha" : " oygacha");
+    return "до " + v + (y ? (v % 10 === 1 && v % 100 !== 11 ? " года" : " лет") : " мес.");
+  }
+  function bankName(code) { return trOr((BANK[code] || [])[2] || ""); }
+  function loanTitle(o) { return o.name ? o.name : o.kind; }
+  function loanTags(o) { return String(o.tags || "").split(",").map(function (t) { return t.trim(); }).filter(Boolean); }
+  function bankLogo(code, cls) {
+    var b = BANK[code] || ["", "?", "", "#0d7480"];
+    return '<span class="lb-logo' + (cls ? " " + cls : "") + '" style="background:' + b[3] + '">' + esc(b[1]) + "</span>";
+  }
+  function loanIn(o, tab) {
+    if (tab === "lgota") return o.cat === "lgota";
+    if (tab === "gov") return o.cat === "gov";
+    if (tab === "person") return o.cat === "comm" && o.seg === "person";
+    return o.cat === "comm" && o.seg === "business";
+  }
+  function loanSort(a, b) {
+    var x = num(a.rate), y = num(b.rate);
+    if ((a.status === "paused") !== (b.status === "paused")) return a.status === "paused" ? 1 : -1;
+    if (x == null && y == null) return 0;
+    if (x == null) return 1; if (y == null) return -1;
+    return x - y;
+  }
+  function loanMatch(o, q) {
+    var b = BANK[o.bank] || [];
+    var hay = [o.name, o.kind, o.tags, b[1], b[2], b[5], trOr(o.kind), trOr(b[2])].concat(loanTags(o).map(trOr)).join(" ").toLowerCase();
+    return q.split(/\s+/).filter(Boolean).every(function (w) { return hay.indexOf(w) >= 0 || (/^\d/.test(w) && String(o.rate).indexOf(w.replace("%", "")) === 0); });
+  }
+  function loanCard(o) {
+    var b = BANK[o.bank] || ["", "?", "", "#0d7480", "", ""];
+    var paused = o.status === "paused", r = num(o.rate);
+    var badge = o.kk ? '<span class="tag terra">Для Каракалпакстана</span>' : "";
+    var catTag = o.cat === "lgota" ? '<span class="tag">Льготный</span>' : o.cat === "gov" ? '<span class="tag ochre">Госпрограмма</span>' : (o.seg === "business" ? '<span class="tag teal">Для бизнеса</span>' : "");
+    var tags = loanTags(o).filter(function (t) { return t !== "Для Каракалпакстана"; }).slice(0, 3).map(function (t) { return '<span class="tag soft">' + esc(t) + "</span>"; }).join("");
+    return '<article class="lcard' + (paused ? " paused" : "") + (o.kk ? " kk" : "") + '" data-lid="' + esc(o.id) + '">' +
+      '<div class="lc-head">' + bankLogo(o.bank) + '<div class="lc-t"><span class="small muted">' + esc(b[2]) + "</span><b>" + (o.name ? esc(o.name) : esc(o.kind)) + "</b>" + (o.name ? '<span class="small">' + esc(o.kind) + "</span>" : "") + "</div></div>" +
+      '<div class="lc-tags">' + catTag + badge + tags + "</div>" +
+      '<dl class="lc-kv"><div><dt>Ставка</dt><dd class="lc-rate">' + esc(loanRate(o)) + "</dd></div><div><dt>Сумма</dt><dd>" + esc(loanAmount(o)) + "</dd></div><div><dt>Срок</dt><dd>" + esc(loanTerm(o)) + "</dd></div></dl>" +
+      '<div class="lc-foot"><span class="lstatus ' + (paused ? "off" : "on") + '">' + (paused ? "Временно приостановлен" : "Выдаётся") + "</span>" +
+        '<span class="lc-btns">' + (r != null && !paused ? '<button class="btn btn-soft btn-sm" data-loan="' + esc(o.id) + '">Рассчитать</button>' : "") +
+        (safeUrl(o.link) ? '<a class="btn btn-primary btn-sm" href="' + esc(o.link) + '" target="_blank" rel="noopener">Сайт банка</a>' : "") + "</span></div>" +
+    "</article>";
+  }
+  function loansFiltered() {
+    var s = loanState;
+    return s.list.filter(function (o) {
+      if (s.hide && o.status === "paused") return false;
+      if (s.bank && o.bank !== s.bank) return false;
+      if (s.goal !== "all" && o.goal !== s.goal) return false;
+      return true;
+    });
+  }
+  function drawLoans() {
+    var s = loanState, box = document.getElementById("loanList");
+    if (!box) return;
+    var base = loansFiltered(), q = s.q.trim().toLowerCase(), list, head;
+    if (q.length >= 2) {
+      list = s.list.filter(function (o) { return (!s.hide || o.status !== "paused") && loanMatch(o, q); }).sort(loanSort);
+      head = "<h2>Результаты поиска</h2>";
+    } else {
+      list = base.filter(function (o) { return loanIn(o, s.tab); }).sort(loanSort);
+      var t = LTABS.filter(function (x) { return x[0] === s.tab; })[0];
+      head = "<h2>" + esc(t[1]) + '</h2><span class="muted small">Сначала — самая низкая ставка</span>';
+    }
+    document.querySelectorAll("[data-ltab]").forEach(function (b) {
+      b.classList.toggle("active", b.dataset.ltab === s.tab && q.length < 2);
+      var c = b.querySelector(".lt-n"); if (c) c.textContent = base.filter(function (o) { return loanIn(o, b.dataset.ltab); }).length;
+    });
+    document.querySelectorAll("[data-lgoal]").forEach(function (b) { b.classList.toggle("active", b.dataset.lgoal === s.goal); });
+    document.querySelectorAll("[data-lbank]").forEach(function (b) { b.classList.toggle("active", b.dataset.lbank === s.bank); });
+    var hb = document.querySelector("[data-lhide]"); if (hb) hb.classList.toggle("active", s.hide);
+    var shown = s.all ? list : list.slice(0, 9);
+    box.innerHTML = '<div class="section-head">' + head + "</div>" +
+      (list.length ? '<div class="lgrid">' + shown.map(loanCard).join("") + "</div>" +
+        (list.length > shown.length ? '<div class="lmore"><button class="btn btn-soft" data-lall>' + L3("Показать все", "Barlıǵın kórsetiw", "Hammasini ko‘rsatish") + " (" + list.length + ")</button></div>" : "")
+        : '<div class="card muted">По этим условиям кредитов нет. Снимите часть фильтров.</div>');
+    var kk = document.getElementById("loanKK");
+    if (kk) kk.innerHTML = s.list.filter(function (o) { return o.kk && (!s.bank || o.bank === s.bank); }).map(loanCard).join("");
+  }
+  function loanCalcHtml() {
+    var o = loanState.sel, b = o && BANK[o.bank];
+    return '<section class="card calc" id="loanCalc">' +
+      '<div><h2>Посчитайте до похода в банк</h2>' +
+        (o ? '<div class="lsel">' + bankLogo(o.bank, "sm") + '<span><span class="small muted">Выбранный кредит:</span> <b>' + esc(loanTitle(o)) + "</b> · " + esc(bankName(o.bank)) + " · " + esc(loanRate(o)) + "</span></div>" : '<p class="small muted">Нажмите «Рассчитать» на любом кредите — ставка и срок подставятся сами.</p>') +
+        '<div class="field"><label for="c-amount">Сумма <span class="range-val" id="v-amount">' + fmt(calc.amount) + ' сум</span></label><input type="range" id="c-amount" data-calc="amount" min="1000000" max="1000000000" step="1000000" value="' + calc.amount + '" /></div>' +
+        '<div class="field"><label for="c-term">Срок <span class="range-val" id="v-term">' + calc.term + ' мес.</span></label><input type="range" id="c-term" data-calc="term" min="3" max="240" step="1" value="' + calc.term + '" /></div>' +
+        '<div class="field"><label for="c-rate">Ставка <span class="range-val" id="v-rate">' + calc.rate + '% годовых</span></label><input type="range" id="c-rate" data-calc="rate" min="0" max="40" step="0.5" value="' + calc.rate + '" /></div>' +
+        '<div class="chips" style="margin:0"><button class="chip' + (calc.kind === "annuity" ? " active" : "") + '" data-kind="annuity">Аннуитетный</button><button class="chip' + (calc.kind === "diff" ? " active" : "") + '" data-kind="diff">Дифференцированный</button></div>' +
+      "</div>" +
+      '<div><div class="calc-result" id="calcResult">' + calcResultHtml() + '</div><p class="small muted" style="margin:10px 2px 0">Расчёт примерный. Точные условия — в банке.</p></div>' +
+    "</section>";
+  }
+  function pickLoan(id) {
+    var o = loanState.list.filter(function (x) { return x.id === id; })[0];
+    if (!o) return;
+    loanState.sel = o;
+    calc.rate = num(o.rate) || 0;
+    var t = num(o.term); if (t) calc.term = Math.min(Math.max(t, 3), 240);
+    var a = num(o.amount); if (a && calc.amount > a) calc.amount = Math.max(1e6, Math.round(a / 1e6) * 1e6);
+    var box = document.getElementById("loanCalc");
+    if (box) { box.outerHTML = loanCalcHtml(); box = document.getElementById("loanCalc"); box.scrollIntoView({ behavior: "smooth", block: "start" }); }
+  }
+  function lowestRates(list) {
+    var rows = [["mortgage", "Ипотека"], ["edu", "Образовательный кредит"], ["biz", "Свой бизнес"], ["agro", "Сельское хозяйство"], ["micro", "Микрозайм"], ["green", "Зелёная энергия"]];
+    return rows.map(function (g) {
+      var c = list.filter(function (o) { return o.goal === g[0] && o.status !== "paused" && num(o.rate) != null && !(o.goal === "edu" && /Для женщин/.test(o.tags)); }).sort(loanSort);
+      if (!c.length) return "";
+      var min = num(c[0].rate), same = c.filter(function (o) { return num(o.rate) === min; });
+      var banks = same.map(function (o) { return o.bank; }).filter(function (v, i, a) { return a.indexOf(v) === i; });
+      return '<button class="lrate" data-lgoto="' + esc(c[0].id) + '"><span><b>' + esc(g[1]) + '</b><span class="small muted">' +
+        (same.length === 1 ? esc(loanTitle(c[0])) + " · " : "") + banks.map(function (k) { return esc(bankName(k)); }).join(", ") + '</span></span><span class="lrate-v">' + esc(loanRate(c[0])) + "</span></button>";
+    }).join("");
+  }
   function viewCredits() {
-    return load("offers").then(function (offers) {
-      var types = ["Все"].concat(offers.map(function (o) { return o.type; }).filter(function (t, i, a) { return a.indexOf(t) === i; }));
-      var cur = viewCredits.type || "Все";
-      var shown = offers.filter(function (o) { return cur === "Все" || o.type === cur; });
-      var demo = offers.some(function (o) { return /пример/i.test(o.bank); });
-      function sumShort(n) { n = Number(n); return n >= 1e9 ? fmt(n / 1e9) + " млрд" : n >= 1e6 ? fmt(n / 1e6) + " млн" : fmt(n); }
-      return pageHead("Кредиты и банки") +
-        '<section class="card calc">' +
-          '<div><h2>Кредитный калькулятор</h2>' +
-            '<div class="field"><label for="c-amount">Сумма <span class="range-val" id="v-amount">' + fmt(calc.amount) + ' сум</span></label><input type="range" id="c-amount" data-calc="amount" min="1000000" max="300000000" step="1000000" value="' + calc.amount + '" /></div>' +
-            '<div class="field"><label for="c-term">Срок <span class="range-val" id="v-term">' + calc.term + ' мес.</span></label><input type="range" id="c-term" data-calc="term" min="3" max="240" step="1" value="' + calc.term + '" /></div>' +
-            '<div class="field"><label for="c-rate">Ставка <span class="range-val" id="v-rate">' + calc.rate + '% годовых</span></label><input type="range" id="c-rate" data-calc="rate" min="1" max="60" step="0.5" value="' + calc.rate + '" /></div>' +
-            '<div class="chips" style="margin:0"><button class="chip' + (calc.kind === "annuity" ? " active" : "") + '" data-kind="annuity">Аннуитетный</button><button class="chip' + (calc.kind === "diff" ? " active" : "") + '" data-kind="diff">Дифференцированный</button></div>' +
-          "</div>" +
-          '<div class="calc-result" id="calcResult">' + calcResultHtml() + "</div>" +
+    return load("loans").then(function (raw) {
+      var list = (Array.isArray(raw) ? raw : []).filter(function (o) { return o && BANK[o.bank]; });
+      loanState.list = list;
+      var s = loanState;
+      var kkCount = list.filter(function (o) { return o.kk; }).length;
+      var html =
+        '<section class="hhero lhero"><div class="ornament" aria-hidden="true"></div>' +
+          '<span class="hkicker">Кредиты · 9 государственных банков</span>' +
+          "<h1>Все кредиты госбанков в одном месте — сравните и выберите выгодный</h1>" +
+          '<p class="lhero-p">Льготные, по госпрограммам, для населения и бизнеса. Условия взяты с официальных сайтов банков 18 декабря 2026 года.</p>' +
+          '<label class="sr-only" for="lq">Поиск кредита</label>' +
+          '<div class="hsearch">' + hico("search") + '<input id="lq" type="search" autocomplete="off" placeholder="Например: ипотека 17%, кредит для женщин, трактор" value="' + esc(s.q) + '" /></div>' +
+          '<div class="lstats"><div><b>9</b><span>госбанков</span></div><div><b>' + list.length + "</b><span>кредитов</span></div><div><b>" + kkCount + "</b><span>для Каракалпакстана</span></div></div>" +
         "</section>" +
-        '<section class="section"><div class="section-head"><h2>Предложения банков</h2><span class="muted small">' + shown.length + " шт.</span></div>" +
-          '<div class="chips">' + types.map(function (t) { return '<button class="chip' + (t === cur ? " active" : "") + '" data-ctype="' + esc(t) + '">' + esc(t) + "</button>"; }).join("") + "</div>" +
-          '<div class="grid grid-3">' + shown.map(function (o) {
-            var link = safeUrl(o.link);
-            return '<div class="card offer"><div class="item"><span class="bank-logo" style="background:' + esc(/^#[0-9a-f]{3,6}$/i.test(o.color) ? o.color : "#0d7480") + '">' + esc(String(o.bank).replace(/^Банк\s*/i, "").charAt(0) || "Б") + '</span><span class="txt"><b>' + esc(o.bank) + "</b><span>" + esc(o.type) + "</span></span></div>" +
-              '<div class="stats"><div><b>от ' + esc(o.rate) + '%</b><span>ставка</span></div><div><b>' + esc(o.term_max) + ' мес.</b><span>срок до</span></div><div><b>' + sumShort(o.amount_max) + "</b><span>сумма до</span></div></div>" +
-              '<span class="small muted">' + esc(o.features) + "</span>" +
-              '<div class="btn-row"><button class="btn btn-soft" data-use-rate="' + esc(o.rate) + '" data-use-term="' + esc(o.term_max) + '">Посчитать</button>' +
-              (link ? '<a class="btn btn-primary" href="' + esc(link) + '" target="_blank" rel="noopener">На сайт банка</a>' : '<a class="btn btn-primary" href="#apply?topic=' + encodeURIComponent(o.bank + " — " + o.type) + '">Консультация</a>') +
-              "</div></div>";
-          }).join("") + "</div>" +
-        "</section>" +
-        '<div class="notice section">' + (demo ? "<span>Банки и цифры здесь — примеры. Реальные условия добавьте в Google Таблицу (лист offers).</span> " : "") +
-          "<span>Расчёт справочный и не является финансовой рекомендацией. Перед подписанием договора уточняйте полную стоимость кредита в банке.</span></div>";
+        '<div class="lbanks">' + BANKS.map(function (b) {
+          return '<button class="lbank' + (s.bank === b[0] ? " active" : "") + '" data-lbank="' + b[0] + '">' + bankLogo(b[0]) + "<span>" + esc(b[2]) + "</span></button>";
+        }).join("") + "</div>" +
+        '<div class="ltabs" role="tablist">' + LTABS.map(function (t) {
+          return '<button class="ltab" role="tab" data-ltab="' + t[0] + '"><b>' + esc(t[1]) + ' <span class="lt-n"></span></b><span>' + esc(t[2]) + "</span></button>";
+        }).join("") + "</div>" +
+        '<div class="lfilters"><div class="chips">' + LGOALS.map(function (g) { return '<button class="chip" data-lgoal="' + g[0] + '">' + esc(g[1]) + "</button>"; }).join("") + "</div>" +
+          '<button class="ltoggle" data-lhide><span class="sw"></span>Скрыть приостановленные</button></div>' +
+        (kkCount ? '<section class="section lkk"><div class="section-head"><div><h2>Специально для Каракалпакстана</h2><p class="muted small" style="margin:4px 0 0">Программы банков только для предпринимателей и застройщиков республики</p></div></div><div class="lgrid" id="loanKK"></div></section>' : "") +
+        '<section class="section" id="loanList"></section>' +
+        '<div class="section">' + loanCalcHtml() + "</div>" +
+        '<section class="section"><div class="section-head"><h2>Самые низкие ставки сейчас</h2></div><div class="lrates">' + lowestRates(list) + "</div></section>" +
+        '<section class="section"><div class="section-head"><h2>9 государственных банков</h2></div>' +
+          '<p class="muted small" style="margin-top:-6px">Контакт-центры и официальные сайты. Список госбанков — по данным стратегии «Узбекистан-2030».</p>' +
+          '<div class="ldir">' + BANKS.map(function (b) {
+            return '<div class="ldir-i">' + bankLogo(b[0]) + '<span class="txt"><b>' + esc(b[2]) + '</b><span class="small"><a href="https://' + b[5] + '" target="_blank" rel="noopener">' + b[5] + "</a>" +
+              (b[4] ? ' · <a href="' + tel(b[4]) + '">' + esc(b[4]) + "</a>" : "") + "</span></span></div>";
+          }).join("") + "</div></section>" +
+        '<div class="notice section"><b>Источники и проверка.</b> <span>Условия взяты с официальных сайтов 9 банков 18 декабря 2026 года. Банки часто меняют ставки и временно приостанавливают выдачу — перед визитом уточните в контакт-центре банка. Информация справочная и не является финансовой рекомендацией.</span></div>';
+      return { html: pageHead("Кредиты и банки") + html, after: drawLoans };
     });
   }
 
@@ -1282,16 +1441,25 @@
     if (t.dataset.slide) { e.preventDefault(); clearInterval(slider.timer); goSlide(slider.i + Number(t.dataset.slide)); }
     else if (t.dataset.dot !== undefined) { e.preventDefault(); clearInterval(slider.timer); goSlide(Number(t.dataset.dot)); }
     else if (t.dataset.newscat) { viewNews.cat = t.dataset.newscat; render(); }
-    else if (t.dataset.ctype) { viewCredits.type = t.dataset.ctype; render(); }
+    else if (t.dataset.ltab) { loanState.tab = t.dataset.ltab; loanState.all = false; loanState.q = ""; var lq = document.getElementById("lq"); if (lq) lq.value = ""; drawLoans(); }
+    else if (t.dataset.lgoal) { loanState.goal = t.dataset.lgoal; loanState.all = false; drawLoans(); }
+    else if (t.dataset.lbank) { loanState.bank = loanState.bank === t.dataset.lbank ? "" : t.dataset.lbank; loanState.all = false; drawLoans(); }
+    else if (t.dataset.lhide !== undefined) { loanState.hide = !loanState.hide; drawLoans(); }
+    else if (t.dataset.lall !== undefined) { loanState.all = true; drawLoans(); }
+    else if (t.dataset.loan) { pickLoan(t.dataset.loan); }
+    else if (t.dataset.lgoto) {
+      var lo = loanState.list.filter(function (x) { return x.id === t.dataset.lgoto; })[0];
+      if (lo) {
+        loanState.tab = lo.cat === "comm" ? lo.seg : lo.cat; loanState.goal = lo.goal; loanState.bank = ""; loanState.q = ""; loanState.all = true; drawLoans();
+        var el = document.querySelector('#loanList [data-lid="' + lo.id + '"]');
+        if (el) { el.scrollIntoView({ behavior: "smooth", block: "center" }); el.classList.add("hflash"); setTimeout(function () { el.classList.remove("hflash"); }, 1600); }
+      }
+    }
     else if (t.dataset.pcat) { viewLeisure.cat = t.dataset.pcat; render(); }
     else if (t.dataset.kind) {
       calc.kind = t.dataset.kind;
       document.querySelectorAll("[data-kind]").forEach(function (b) { b.classList.toggle("active", b === t); });
       document.getElementById("calcResult").innerHTML = calcResultHtml();
-    }
-    else if (t.dataset.useRate) {
-      calc.rate = Number(t.dataset.useRate); calc.term = Math.min(Number(t.dataset.useTerm) || calc.term, 240);
-      render(); toast("Ставка " + calc.rate + "% подставлена в калькулятор");
     }
     else if (t.classList.contains("quiz-opt")) {
       var ok = t.dataset.opt === t.dataset.answer;
@@ -1321,6 +1489,7 @@
       var u = ratesState.list && ratesState.list.find(function (v) { return v.Ccy === "USD"; }), o = document.getElementById("convOut");
       if (u && o) o.textContent = money(ratesState.amount * Number(u.Rate), 0) + " " + T("sum");
     }
+    if (t.id === "lq") { clearTimeout(drawLoans._t); loanState.q = t.value; loanState.all = false; drawLoans._t = setTimeout(drawLoans, 200); }
     if (t.id === "hq") { clearTimeout(healthSearch._t); var hv = t.value; healthSearch._t = setTimeout(function () { healthSearch(hv); }, 200); }
     if (t.id === "q") { clearTimeout(runSearch._t); var v = t.value; runSearch._t = setTimeout(function () { runSearch(v); }, 250); }
   });

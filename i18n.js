@@ -2695,5 +2695,561 @@ window.IMKON_TR = {
 "ул. Суенли канал": [
 "Suenli kanal kóshesi",
 "Suenli kanal ko‘chasi"
+],
+"Ремонт жилья": [
+"Turaq jaydı remontlaw",
+"Uy-joyni ta’mirlash"
+],
+"Рассрочка на авто": [
+"Avtomobilge bólip tólew",
+"Avtomobilga muddatli to‘lov"
+],
+"Рассрочка": [
+"Bólip tólew",
+"Muddatli to‘lov"
+],
+"Онлайн-микрозайм": [
+"Onlayn mikroqarız",
+"Onlayn mikroqarz"
+],
+"Пенсионный микрозайм": [
+"Pensionerler ushın mikroqarız",
+"Pensiya mikroqarzi"
+],
+"Образовательный кредит": [
+"Bilim alıw krediti",
+"Ta’lim krediti"
+],
+"Потребительский кредит": [
+"Tutınıw krediti",
+"Iste’mol krediti"
+],
+"Кредитная карта": [
+"Kredit kartası",
+"Kredit karta"
+],
+"Зелёная энергия": [
+"Jasıl energiya",
+"Yashil energiya"
+],
+"Кредит на бизнес": [
+"Biznes ushın kredit",
+"Biznes uchun kredit"
+],
+"Рефинансирование": [
+"Qayta qarjılandırıw",
+"Qayta moliyalashtirish"
+],
+"Оборотные средства": [
+"Aylanba qarjılar",
+"Aylanma mablag‘lar"
+],
+"Инвестиционный кредит": [
+"Investiciyalıq kredit",
+"Investitsiya krediti"
+],
+"Овердрафт": [
+"Overdraft",
+"Overdraft"
+],
+"Транспорт и техника": [
+"Transport hám texnika",
+"Transport va texnika"
+],
+"Сельское хозяйство": [
+"Awıl xojalıǵı",
+"Qishloq xo‘jaligi"
+],
+"Сады": [
+"Baǵlar",
+"Bog‘lar"
+],
+"Теплицы": [
+"Issıxanalar",
+"Issiqxonalar"
+],
+"Капельное орошение": [
+"Tamshılatıp suwǵarıw",
+"Tomchilatib sug‘orish"
+],
+"Животноводство": [
+"Sharwashılıq",
+"Chorvachilik"
+],
+"Рыбоводство": [
+"Balıqshılıq",
+"Baliqchilik"
+],
+"Строительство": [
+"Qurılıs",
+"Qurilish"
+],
+"Жильё для застройщиков": [
+"Quriwshılar ushın turaq jay",
+"Quruvchilar uchun uy-joy"
+],
+"Экспорт": [
+"Eksport",
+"Eksport"
+],
+"Семейный бизнес": [
+"Shańaraq biznesi",
+"Oilaviy biznes"
+],
+"Женское предпринимательство": [
+"Hayal-qızlar isbilermenligi",
+"Ayollar tadbirkorligi"
+],
+"Молодёжное предпринимательство": [
+"Jaslar isbilermenligi",
+"Yoshlar tadbirkorligi"
+],
+"Микрокредит бизнесу": [
+"Biznes ushın mikrokredit",
+"Biznes uchun mikrokredit"
+],
+"Первый шаг к бизнесу": [
+"Bizneske birinshi qádem",
+"Biznesga birinchi qadam"
+],
+"Медицинские центры": [
+"Medicinalıq orayları",
+"Tibbiyot markazlari"
+],
+"Промышленная ипотека": [
+"Sanaat ipotekası",
+"Sanoat ipotekasi"
+],
+"Бизнес-ипотека": [
+"Biznes ipotekası",
+"Biznes ipoteka"
+],
+"Надомный труд": [
+"Úyde islew",
+"Kasanachilik"
+],
+"Для Каракалпакстана": [
+"Qaraqalpaqstan ushın",
+"Qoraqalpog‘iston uchun"
+],
+"Для женщин": [
+"Hayal-qızlar ushın",
+"Ayollar uchun"
+],
+"Для молодёжи": [
+"Jaslar ushın",
+"Yoshlar uchun"
+],
+"Для пенсионеров": [
+"Pensionerler ushın",
+"Pensionerlar uchun"
+],
+"Для педагогов": [
+"Pedagoglar ushın",
+"Pedagoglar uchun"
+],
+"Работникам культуры и искусства": [
+"Mádeniyat hám kórkem óner xızmetkerlerine",
+"Madaniyat va san’at xodimlariga"
+],
+"Выход из бедности": [
+"Jarlılıqtan shıǵıw",
+"Kambag‘allikdan chiqish"
+],
+"По рекомендации махалли": [
+"Máhálle usınısı boyınsha",
+"Mahalla tavsiyasi bo‘yicha"
+],
+"Средства Минфина": [
+"Qarjı ministrligi qarjıları",
+"Moliya vazirligi mablag‘lari"
+],
+"Первичный рынок": [
+"Jańa qurılǵan úyler",
+"Birlamchi bozor"
+],
+"Социальная ипотека": [
+"Sociallıq ipoteka",
+"Ijtimoiy ipoteka"
+],
+"Взнос от 15%": [
+"Dáslepki tólem 15% ten",
+"Boshlang‘ich to‘lov 15% dan"
+],
+"Взнос от 20%": [
+"Dáslepki tólem 20% dan",
+"Boshlang‘ich to‘lov 20% dan"
+],
+"Взнос от 25%": [
+"Dáslepki tólem 25% ten",
+"Boshlang‘ich to‘lov 25% dan"
+],
+"Взнос от 30%": [
+"Dáslepki tólem 30% dan",
+"Boshlang‘ich to‘lov 30% dan"
+],
+"Самозанятым": [
+"Ózin-ózi bánt etkenlerge",
+"O‘zini o‘zi band qilganlarga"
+],
+"Фермерам и дехканам": [
+"Fermer hám diyxanlarǵa",
+"Fermer va dehqonlarga"
+],
+"Застройщикам": [
+"Quriwshılarǵa",
+"Quruvchilarga"
+],
+"Транспорт и спецтехника": [
+"Transport hám arnawlı texnika",
+"Transport va maxsus texnika"
+],
+"Техника и оборудование": [
+"Texnika hám úskeneler",
+"Texnika va uskunalar"
+],
+"Льготный период": [
+"Jeńillik dáwiri",
+"Imtiyozli davr"
+],
+"Онлайн": [
+"Onlayn",
+"Onlayn"
+],
+"На карту": [
+"Kartaǵa",
+"Kartaga"
+],
+"Без официального дохода": [
+"Rásmiy dáramatsız",
+"Rasmiy daromadsiz"
+],
+"С официальным доходом": [
+"Rásmiy dáramatı barlarǵa",
+"Rasmiy daromadi borlarga"
+],
+"Зарплатным клиентам и бюджетникам": [
+"Aylıq kartası barlarǵa hám byudjet xızmetkerlerine",
+"Ish haqi mijozlari va byudjet xodimlariga"
+],
+"Солнечные панели": [
+"Quyash panelleri",
+"Quyosh panellari"
+],
+"Энергосбережение": [
+"Energiyanı únemlew",
+"Energiya tejash"
+],
+"Электромобили": [
+"Elektromobiller",
+"Elektromobillar"
+],
+"Партнёрские автосалоны": [
+"Serikles avtosalonlar",
+"Hamkor avtosalonlar"
+],
+"Защита растений": [
+"Ósimliklerdi qorǵaw",
+"O‘simliklarni himoya qilish"
+],
+"Сады и виноградники": [
+"Baǵlar hám júzimzarlar",
+"Bog‘lar va uzumzorlar"
+],
+"Интенсивные сады": [
+"Intensiv baǵlar",
+"Intensiv bog‘lar"
+],
+"Торговля и услуги": [
+"Sawda hám xızmetler",
+"Savdo va xizmatlar"
+],
+"Малые ГЭС": [
+"Kishi GES",
+"Kichik GES"
+],
+"Для нового бизнеса": [
+"Jańa biznes ushın",
+"Yangi biznes uchun"
+],
+"Курсы языков и IT": [
+"Til hám IT kursları",
+"Til va IT kurslari"
+],
+"по контракту": [
+"kontrakt boyınsha",
+"kontrakt bo‘yicha"
+],
+"до 70% стоимости": [
+"bahasınıń 70% ine shekem",
+"qiymatining 70% igacha"
+],
+"до 75% стоимости": [
+"bahasınıń 75% ine shekem",
+"qiymatining 75% igacha"
+],
+"до 25 000 БРВ": [
+"25 000 BEM ge shekem",
+"25 000 BHM gacha"
+],
+"до 200 БРВ": [
+"200 BEM ge shekem",
+"200 BHM gacha"
+],
+"до $10 млн": [
+"$10 mln ǵa shekem",
+"$10 mln gacha"
+],
+"до $1 млн": [
+"$1 mln ǵa shekem",
+"$1 mln gacha"
+],
+"до $500 тыс.": [
+"$500 mıń ǵa shekem",
+"$500 ming gacha"
+],
+"до $350 тыс.": [
+"$350 mıń ǵa shekem",
+"$350 ming gacha"
+],
+"до 120 млн на 1 га": [
+"1 ga ǵa 120 mln ǵa shekem",
+"1 ga uchun 120 mln gacha"
+],
+"ставка ЦБ + 2%": [
+"OB stavkası + 2%",
+"MB stavkasi + 2%"
+],
+"ставка ЦБ + 4%": [
+"OB stavkası + 4%",
+"MB stavkasi + 4%"
+],
+"ставка ЦБ + 6%": [
+"OB stavkası + 6%",
+"MB stavkasi + 6%"
+],
+"ставка ЦБ × 1,75": [
+"OB stavkası × 1,75",
+"MB stavkasi × 1,75"
+],
+"до 14%": [
+"14% ke shekem",
+"14% gacha"
+],
+"до 18%": [
+"18% ge shekem",
+"18% gacha"
+],
+"до 23%": [
+"23% ke shekem",
+"23% gacha"
+],
+"по договорённости": [
+"kelisim boyınsha",
+"kelishuv bo‘yicha"
+],
+"уточняйте в банке": [
+"bankten anıqlań",
+"bankdan aniqlang"
+],
+"Узнацбанк": [
+"Milliy bank",
+"Milliy bank"
+],
+"Агробанк": [
+"Agrobank",
+"Agrobank"
+],
+"Узпромстройбанк": [
+"O‘zsanoatqurilishbank",
+"O‘zsanoatqurilishbank"
+],
+"Асакабанк": [
+"Asakabank",
+"Asakabank"
+],
+"Халк банки": [
+"Xalq banki",
+"Xalq banki"
+],
+"Банк развития бизнеса": [
+"Biznesti rawajlandırıw bankı",
+"Biznesni rivojlantirish banki"
+],
+"Микрокредитбанк": [
+"Mikrokreditbank",
+"Mikrokreditbank"
+],
+"Алокабанк": [
+"Aloqabank",
+"Aloqabank"
+],
+"Туронбанк": [
+"Turonbank",
+"Turonbank"
+],
+"Кредиты · 9 государственных банков": [
+"Kreditler · 9 mámleketlik bank",
+"Kreditlar · 9 ta davlat banki"
+],
+"Все кредиты госбанков в одном месте — сравните и выберите выгодный": [
+"Mámleketlik banklardıń barlıq kreditleri bir jerde — salıstırıń hám paydalısın tańlań",
+"Davlat banklarining barcha kreditlari bir joyda — solishtiring va foydalisini tanlang"
+],
+"Льготные, по госпрограммам, для населения и бизнеса. Условия взяты с официальных сайтов банков 18 декабря 2026 года.": [
+"Jeńillikli, mámleketlik baǵdarlamalar boyınsha, xalıq hám biznes ushın. Shártler banklardıń rásmiy saytlarınan 2026-jıl 18-dekabrde alındı.",
+"Imtiyozli, davlat dasturlari bo‘yicha, aholi va biznes uchun. Shartlar banklarning rasmiy saytlaridan 2026-yil 18-dekabrda olindi."
+],
+"Поиск кредита": [
+"Kredit izlew",
+"Kredit qidirish"
+],
+"Например: ипотека 17%, кредит для женщин, трактор": [
+"Mısalı: ipoteka 17%, hayal-qızlar ushın kredit, traktor",
+"Masalan: ipoteka 17%, ayollar uchun kredit, traktor"
+],
+"госбанков": [
+"mámleketlik bank",
+"davlat banki"
+],
+"кредитов": [
+"kredit",
+"ta kredit"
+],
+"для Каракалпакстана": [
+"Qaraqalpaqstan ushın",
+"Qoraqalpog‘iston uchun"
+],
+"Льготные": [
+"Jeńillikli",
+"Imtiyozli"
+],
+"Ниже рыночной ставки: ипотека 17%, учёба 14%, женщинам 0%": [
+"Bazar stavkasınan tómen: ipoteka 17%, oqıw 14%, hayal-qızlarǵa 0%",
+"Bozor stavkasidan past: ipoteka 17%, o‘qish 14%, ayollarga 0%"
+],
+"Госпрограммы": [
+"Mámleketlik baǵdarlamalar",
+"Davlat dasturlari"
+],
+"Махалля, молодёжь, женщины, семейный бизнес": [
+"Máhálle, jaslar, hayal-qızlar, shańaraq biznesi",
+"Mahalla, yoshlar, ayollar, oilaviy biznes"
+],
+"Для населения": [
+"Xalıq ushın",
+"Aholi uchun"
+],
+"Микрозаймы, авто, ипотека, потребительские": [
+"Mikroqarızlar, avto, ipoteka, tutınıw",
+"Mikroqarzlar, avto, ipoteka, iste’mol"
+],
+"Для бизнеса и юрлиц": [
+"Biznes hám yuridikalıq shaxslar ushın",
+"Biznes va yuridik shaxslar uchun"
+],
+"Оборотные, инвестиции, техника, экспорт": [
+"Aylanba qarjılar, investiciya, texnika, eksport",
+"Aylanma mablag‘, investitsiya, texnika, eksport"
+],
+"Все цели": [
+"Barlıq maqsetler",
+"Barcha maqsadlar"
+],
+"Авто": [
+"Avto",
+"Avto"
+],
+"Свой бизнес": [
+"Óz biznesińiz",
+"O‘z biznesingiz"
+],
+"Скрыть приостановленные": [
+"Toqtatılǵanlardı jasırıw",
+"To‘xtatilganlarni yashirish"
+],
+"Специально для Каракалпакстана": [
+"Arnawlı Qaraqalpaqstan ushın",
+"Maxsus Qoraqalpog‘iston uchun"
+],
+"Программы банков только для предпринимателей и застройщиков республики": [
+"Banklardıń tek respublika isbilermenleri hám quriwshıları ushın baǵdarlamaları",
+"Banklarning faqat respublika tadbirkorlari va quruvchilari uchun dasturlari"
+],
+"Сначала — самая низкая ставка": [
+"Aldın — eń tómen stavka",
+"Avval — eng past stavka"
+],
+"Результаты поиска": [
+"Izlew nátiyjeleri",
+"Qidiruv natijalari"
+],
+"Льготный": [
+"Jeńillikli",
+"Imtiyozli"
+],
+"Госпрограмма": [
+"Mámleketlik baǵdarlama",
+"Davlat dasturi"
+],
+"Для бизнеса": [
+"Biznes ushın",
+"Biznes uchun"
+],
+"Выдаётся": [
+"Beriledi",
+"Beriladi"
+],
+"Временно приостановлен": [
+"Waqtınsha toqtatılǵan",
+"Vaqtincha to‘xtatilgan"
+],
+"Рассчитать": [
+"Esaplaw",
+"Hisoblash"
+],
+"Сайт банка": [
+"Bank saytı",
+"Bank sayti"
+],
+"По этим условиям кредитов нет. Снимите часть фильтров.": [
+"Bul shártler boyınsha kreditler joq. Filtrlerdiń bir bólegin alıp taslań.",
+"Bu shartlar bo‘yicha kreditlar yo‘q. Filtrlarning bir qismini olib tashlang."
+],
+"Посчитайте до похода в банк": [
+"Bankke barmastan aldın esaplań",
+"Bankka borishdan oldin hisoblang"
+],
+"Выбранный кредит:": [
+"Tańlanǵan kredit:",
+"Tanlangan kredit:"
+],
+"Нажмите «Рассчитать» на любом кредите — ставка и срок подставятся сами.": [
+"Qálegen kredittegi «Esaplaw» túymesin basıń — stavka hám múddet ózi qoyıladı.",
+"Istalgan kreditdagi «Hisoblash» tugmasini bosing — stavka va muddat o‘zi qo‘yiladi."
+],
+"Расчёт примерный. Точные условия — в банке.": [
+"Esap shama menen. Anıq shártler — bankte.",
+"Hisob taxminiy. Aniq shartlar — bankda."
+],
+"Самые низкие ставки сейчас": [
+"Házirgi eń tómen stavkalar",
+"Hozirgi eng past stavkalar"
+],
+"9 государственных банков": [
+"9 mámleketlik bank",
+"9 ta davlat banki"
+],
+"Контакт-центры и официальные сайты. Список госбанков — по данным стратегии «Узбекистан-2030».": [
+"Baylanıs orayları hám rásmiy saytlar. Mámleketlik banklar dizimi — «Ózbekstan-2030» strategiyası maǵlıwmatları boyınsha.",
+"Aloqa markazlari va rasmiy saytlar. Davlat banklari ro‘yxati — «O‘zbekiston-2030» strategiyasi ma’lumotlari bo‘yicha."
+],
+"Источники и проверка.": [
+"Derekler hám tekseriw.",
+"Manbalar va tekshiruv."
+],
+"Условия взяты с официальных сайтов 9 банков 18 декабря 2026 года. Банки часто меняют ставки и временно приостанавливают выдачу — перед визитом уточните в контакт-центре банка. Информация справочная и не является финансовой рекомендацией.": [
+"Shártler 9 banktıń rásmiy saytlarınan 2026-jıl 18-dekabrde alındı. Banklar stavkalardı jiyi ózgertedi hám beriwdi waqtınsha toqtatadı — barıwdan aldın banktıń baylanıs orayınan anıqlań. Maǵlıwmat anıqlama ushın hám qarjılıq usınıs bolıp tabılmaydı.",
+"Shartlar 9 ta bankning rasmiy saytlaridan 2026-yil 18-dekabrda olindi. Banklar stavkalarni tez-tez o‘zgartiradi va berishni vaqtincha to‘xtatadi — borishdan oldin bankning aloqa markazidan aniqlang. Ma’lumot ma’lumotnoma uchun va moliyaviy tavsiya hisoblanmaydi."
 ]
 };

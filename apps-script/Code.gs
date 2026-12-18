@@ -13,6 +13,10 @@
 var PUBLIC_SHEETS = {
   news:      ['id', 'date', 'category', 'district', 'title', 'summary', 'body', 'source', 'link', 'image', 'pinned', 'digest', 'published', 'lang', 'image_credit'],
   offers:    ['id', 'bank', 'color', 'type', 'rate', 'term_max', 'amount_max', 'features', 'link', 'published'],
+  // Кредиты 9 госбанков. bank: nbu, agro, sqb, asaka, xalq, brb, mkb, aloqa, turon; seg: person/business;
+  // cat: lgota (льготный) / gov (госпрограмма) / comm (коммерческий); goal: mortgage, auto, micro, edu, biz, agro, green, consumer, export, housing;
+  // amount — в сумах, term — в месяцах; status: active / paused; kk: «да» — программа для Каракалпакстана
+  loans:     ['id', 'bank', 'seg', 'cat', 'goal', 'kind', 'name', 'rate', 'rate_to', 'rate_text', 'amount', 'amount_text', 'term', 'tags', 'kk', 'status', 'link', 'published'],
   questions: ['id', 'date', 'author', 'topic', 'question', 'answer', 'answered_by', 'published'],
   clinics:   ['id', 'district', 'type', 'kind', 'name', 'address', 'phone', 'hours', 'map', 'lat', 'lng', 'published'],
   places:    ['id', 'category', 'featured', 'name', 'kind', 'address', 'hours', 'price', 'tags', 'phone', 'map', 'photo', 'published'],
@@ -300,6 +304,7 @@ function onOpen() {
     .addItem('Собрать новости сейчас', 'collectNewsMenu_')
     .addItem('Загрузить стартовые новости с сайта', 'importStarterNews')
     .addItem('Подобрать фото к новостям', 'fillNewsPhotosMenu_')
+    .addItem('Загрузить кредиты 9 госбанков с сайта', 'importLoansMenu_')
     .addItem('Ключ Pexels (фото к новостям)', 'setPexelsKey')
     .addItem('Обновить сайт (сбросить кэш)', 'clearCache')
     .addSeparator()
@@ -323,6 +328,27 @@ function scoreCategory_(text) {
 function guessCategory_(text) {
   var r = scoreCategory_(text);
   return r.score ? r.cat : 'Махалля';
+}
+
+/**
+ * Загружает в лист loans все кредиты 9 госбанков с сайта (data/loans.json) — после этого их можно править в таблице.
+ * Внимание: лист loans перезаписывается полностью.
+ */
+function importLoans() {
+  var list = JSON.parse(UrlFetchApp.fetch(SITE_URL + '/data/loans.json').getContentText());
+  var cols = PUBLIC_SHEETS.loans;
+  var sh = sheet_('loans', cols); ensureCols_(sh, cols);
+  if (sh.getLastRow() > 1) sh.getRange(2, 1, sh.getLastRow() - 1, sh.getLastColumn()).clearContent();
+  var head = sh.getRange(1, 1, 1, sh.getLastColumn()).getValues()[0].map(String);
+  var rows = list.map(function (it) { it.published = 'да'; return head.map(function (h) { return it[h] == null ? '' : it[h]; }); });
+  if (rows.length) sh.getRange(2, 1, rows.length, head.length).setValues(rows);
+  clearCache();
+  return rows.length;
+}
+function importLoansMenu_() {
+  var ui = SpreadsheetApp.getUi();
+  if (ui.alert('Лист loans будет заполнен заново кредитами с сайта. Продолжить?', ui.ButtonSet.YES_NO) !== ui.Button.YES) return;
+  ui.alert('Загружено кредитов: ' + importLoans());
 }
 
 /** Выполните один раз после setup(): переносит в таблицу стартовые новости с сайта (уже проверенные, published = да). */
