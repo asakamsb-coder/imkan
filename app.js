@@ -79,10 +79,11 @@
 
 
   /* ---------- Языки: ru / qq / uz ---------- */
-  var LANGS = ["ru", "qq", "uz"];
+  var LANGS = ["ru", "qq", "uz"];          // порядок столбцов в словарях
+  var ACTIVE_LANGS = ["uz", "ru"];         // языки на сайте: узбекский — главный, русский — второй (каракалпакский отключён)
   // Язык по умолчанию — узбекский; если посетитель выбрал другой, запоминаем его выбор
   var DEFAULT_LANG = "uz";
-  var LANG = (function () { try { var v = localStorage.getItem("imkon:lang"); return LANGS.indexOf(v) >= 0 ? v : DEFAULT_LANG; } catch (e) { return DEFAULT_LANG; } })();
+  var LANG = (function () { try { var v = localStorage.getItem("imkon:lang"); return ACTIVE_LANGS.indexOf(v) >= 0 ? v : DEFAULT_LANG; } catch (e) { return DEFAULT_LANG; } })();
   var DICT = {
     home: ["Главная", "Bas bet", "Bosh sahifa"], news: ["Новости", "Jańalıqlar", "Yangiliklar"],
     health: ["Здоровье", "Densawlıq", "Sog‘liq"], learn: ["Обучение", "Oqıw", "Ta’lim"],
@@ -140,7 +141,7 @@
     });
   }
   function setLang(l) {
-    if (LANGS.indexOf(l) < 0 || l === LANG) return;
+    if (ACTIVE_LANGS.indexOf(l) < 0 || l === LANG) return;
     LANG = l;
     try { localStorage.setItem("imkon:lang", l); } catch (e) {}
     applyLang(); render();
